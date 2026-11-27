@@ -132,6 +132,37 @@ testset, recomputes their cheap parts and has not yet been run there), the colum
 8 and 9, and the trees at depth 12.  The entries above still hold for the code they name: the
 operations of the audited routines are unchanged.
 
+## 2026-11-27, at 70dd5b0 (after the history rewrite): the records of Table 1, recomputed on ibis
+
+`test/test_records.jl` in a fresh clone on ibis (32 cores, load about 34 from a running sweep;
+4 Julia threads, 16 BLAS threads), against the records in ~/ResearchData/RigorousUlam2D_Data/data
+there; log `logs/test_records.70dd5b0.ibis.log`.  Every comparison is of strings, the shortest
+decimal of each double, so bit for bit.
+
+Passed, 154 tests over the nine rows of Table 1 (`PAPER_RECORDS`, the records of
+figures.sources.2a75ede.ibis.txt; old hashes, see docs/commit-map.txt):
+
+- the refined `C_j` of each column sweep from its `C_j` (`refine_norms_of_powers`), and `Σ_grid`,
+  `Σ_V`, `k` of its l1_mixing summary row (`sigma_from_norms`);
+- the latest l1_transfer row of each (map, coarse depth, a, fine depth) from that sweep
+  (`latest_transfer_rows`): the defect `3θ_h`, `Σ`, `k`, the a priori bound, `‖f̃ − f_h‖₁`, the direct
+  and the swapped bound (`coarse_fine_norms`, `transfer_bounds`), and the same at depth 12 through
+  `recertify_from_records`;
+- `η₁`, `η₁ᴬ` and the bound on `‖P_h‖₁` of `noisy_ulam_operator` on the block each sweep read,
+  against its header, and the block's SHA-256 where the header has one;
+- the density of the coarsest depth of each density record (8, or 10 for Lorenz-like a = 13/256),
+  recomputed from its block: the iterations, the density itself, `ε₁`, `ε₂`, and `var₁`, `var₂`
+  where the record has them.
+
+Passed also, 24 tests: the eight depth-6 sweeps of 2026-11-16, recomputed whole (as in the entry
+above, now on ibis).  And the three examples of docs/literate in `MODE=records` on ibis print the
+nine rows of figures.table_bounds.d0b864a.ibis.tex with every digit equal, each "(as recorded)"
+(run by Isaia, 2026-11-27).
+
+Not covered: the column sweeps at depths 8 and 9 and the depth-12 densities, which were not
+recomputed; the rows of l1_transfer that later runs replaced (those of d78ed9d and d0b430a), which
+the current code does not reproduce and the paper does not read.
+
 ## 2026-12-01, at 52303aa: the records of the paper's table recomputed at the release code
 
 On ibis (32 cores, load about 34; Julia 1.13.4, 8 Julia threads, 16 BLAS threads with OpenBLAS

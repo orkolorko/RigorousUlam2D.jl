@@ -18,7 +18,7 @@
 #
 # Run as `MODE=check julia --project=paper docs/literate/contracting_lorenz.jl` (the default: small
 # depths, then the table from the records where they are on this machine), `MODE=records` (the
-# table from the records only) or `MODE=full` (the paper's depths, on ibis or albatross); see
+# table from the records only) or `MODE=full` (the paper's depths, a long run on a large machine); see
 # `example_settings`.
 
 using RigorousUlam2D
@@ -60,7 +60,7 @@ end
 # The Ulam discretization of the annealed operator is ``P_δ = π_δ N_ξ π_δ L π_δ``, with ``N_ξ`` the
 # convolution with the uniform density ``ρ_ξ`` on the square ``[-ξ/2, ξ/2]^2``; it is applied
 # matrix-free as ``\mathrm{fl}(N\,\mathrm{fl}(\hat L y))`` with ``\hat L = L_{lo} + U/2``, and
-# eq:rounding bounds ``\|\mathrm{fl}(N\,\mathrm{fl}(\hat L y)) - P_δ y\|_1`` by ``η_1\|y\|_1 + η_A``
+# the paper's rounding bound gives ``\|\mathrm{fl}(N\,\mathrm{fl}(\hat L y)) - P_δ y\|_1 ≤ η_1\|y\|_1 + η_A``
 # for every ``L`` of the enclosure.  The density ``\tilde f`` is the power iteration, and
 # `run_stationary_density` certifies its residuals ``ε_1 ≥ \|P_δ \tilde f - \tilde f\|_1`` and
 # ``ε_2 ≥ |\sum \tilde f - 1|``, together with the coordinate variations ``\mathrm{var}_1(\tilde f)``,
@@ -86,10 +86,10 @@ if S.mode != "records"
     end
 end
 
-# ## The coarse-fine recursion and the bounds of Proposition l1error
+# ## The coarse-fine recursion and the L¹ bounds
 #
-# With ``θ_δ = (δ/2)(\mathrm{var}_1(ρ_ξ) + \mathrm{var}_2(ρ_ξ)) = 2δ/ξ`` (Theorem C), the recursion
-# eq:coarsefine with ``θ_1 = θ_2 = θ_{δ_0}`` turns the ``C_j`` of the coarse grid into ``F_k ≥
+# With ``θ_δ = (δ/2)(\mathrm{var}_1(ρ_ξ) + \mathrm{var}_2(ρ_ξ)) = 2δ/ξ`` (Theorem C), the paper's
+# coarse-fine recursion with ``θ_1 = θ_2 = θ_{δ_0}`` turns the ``C_j`` of the coarse grid into ``F_k ≥
 # \|Λ^k|_V\|_{L^1}`` for the Ulam operator ``Λ`` of every finer grid and for ``L_ξ`` itself; once some
 # ``F_k < 1``, ``Σ`` bounds ``\|(I - Λ)^{-1}|_V\|_{L^1}``.  On the fine grid of side ``δ``,
 # ``\|f_ξ - \tilde f\|_1 ≤ 3Σθ_δ + Σε_1/(1 - ε_2) + ε_2`` (direct) and
@@ -123,7 +123,7 @@ end
 
 # ## The table from the records of the paper
 #
-# Where the records the paper read are on this machine (ibis holds them), every row is recomputed
+# Where the records the paper read are on this machine, every row is recomputed
 # from them by one evaluation of each step on the grid the record ended on (`recertify_from_records`):
 # the refined ``C_j``, the recursion, ``Σ``, and the bounds at depth 12 from the recorded ``ε_1``,
 # ``ε_2``; each is compared with the recorded value, bit for bit.

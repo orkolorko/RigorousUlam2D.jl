@@ -21,8 +21,9 @@ The parameters of a worked example run in one of three modes:
 - `"full"`: from scratch at the paper's depths (the tree from depth 4 to 12, refined on disk to 12
   and read at level 14 with 30 bisections, the sweeps at the coarse depth of the table, 150
   powers, the bounds at depth 12).  A configuration already on record for this commit and host is
-  not run again, so a run that stopped continues where it stopped.  Refused on hosts other than
-  ibis and albatross unless `FORCE=1`.
+  not run again, so a run that stopped continues where it stopped.  It is a long run, for a large
+  machine; as a guard against starting it by mistake it is refused on hosts other than the two
+  the paper's runs used, unless `FORCE=1`.
 
 Output goes to `~/ResearchData/RigorousUlam2D_Data` (`data/`, the records and blocks the drivers of
 RigorousUlam2D write) in `"full"` mode, and to its `bulk/<script>.check.<host>/` in `"check"` mode,
@@ -33,7 +34,7 @@ function example_settings(script::AbstractString; mode::AbstractString = get(ENV
     host = gethostname()
     base = expanduser("~/ResearchData/RigorousUlam2D_Data")
     if mode == "full" && !(host in ("ibis", "albatross")) && get(ENV, "FORCE", "0") != "1"
-        error("MODE=full runs on ibis or albatross; set FORCE=1 to run on $host")
+        error("MODE=full is a long run at the paper's depths; set FORCE=1 to run it on $host")
     end
     root = get(ENV, "DATAROOT", mode == "check" ? joinpath(base, "bulk", "$script.check.$host") : base)
     records = joinpath(base, "data")

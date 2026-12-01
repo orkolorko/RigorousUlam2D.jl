@@ -226,7 +226,7 @@ end
 """
     transfer_bounds(Σ, g, ε1, ε2) -> (; defect, err_apriori, dist, err, err_swapped)
 
-The bounds of prop:l1error on the grid `g = grid_constants(sys, d, a)`, from `Σ ≥ ‖(I − Λ)⁻¹|_V‖₁`
+The paper's L¹ error bounds on the grid `g = grid_constants(sys, d, a)`, from `Σ ≥ ‖(I − Λ)⁻¹|_V‖₁`
 (`sigma_from_norms` of `coarse_fine_norms`) and the residuals `ε₁ ≥ ‖P_h f̃ − f̃‖₁`, `ε₂ ≥ |Σf̃ − 1|`
 of the computed density on that grid: the defect `3θ_h` (`defect_apriori`),
 `‖f_ξ − f_h‖₁ ≤ Σ · 3θ_h` (`err_apriori`), `‖f̃ − f_h‖₁ ≤ fixed_point_distance(Σ, ε₁, ε₂)` (`dist`),
@@ -245,11 +245,11 @@ end
 
 The L¹ error of the stationary density on the finer grids of the depths `fine`, from the column
 sweep of the coarse depth `depth`.  The refined bounds `C_k ≥ ‖P_h^k|_{V_h}‖₁` of the latest
-l1_mixing record of this host go through `coarse_fine_norms` (eq:coarsefine, with
+l1_mixing record of this host go through `coarse_fine_norms` (the paper's coarse-fine recursion, with
 `θ₁ = θ₂ = θ_h = (h/2) var₁₂(ρ_ξ)` of Theorem C) to `F_k ≥ ‖Λ^k|_V‖₁` for `Λ` the noisy Ulam operator
 `P_{h'}` of any finer dyadic grid, or `L_ξ`; `sigma_from_norms(F).grid` bounds `‖(I − Λ)⁻¹|_V‖₁`.  For
 each fine depth with a row in the latest stationary_density record (its `ε₁`, `ε₂`; the defect is
-recomputed, `defect_apriori(h', var₁₂(ρ_ξ))`), as in prop:l1error:
+recomputed, `defect_apriori(h', var₁₂(ρ_ξ))`), as in the paper's L¹ error bound:
 
     ‖f_ξ − f_{h'}‖₁ ≤ Σ · 3θ_{h'},   ‖f̃ − f_{h'}‖₁ ≤ fixed_point_distance(Σ, ε₁, ε₂),
 

@@ -23,7 +23,7 @@ makedocs(;
     pages=[
         "Home" => "index.md",
         "The Hénon map" => "examples/henon.md",
-        "The Lorenz-like map" => "examples/lorenz_like.md",
+        "The Lorenz-like map with contracting fibres" => "examples/lorenz_like.md",
         "The contracting Lorenz map" => "examples/contracting_lorenz.md",
         "API Reference" => "api.md",
     ],

@@ -9,12 +9,12 @@ values `m_i / h²` on the cells, `‖f‖_{L¹} = Σ|m_i|`.
 
 **Notation.** The paper's grid side `δ` is `h` here, its noise size `ξ` is `2a`: `ρ_ξ` is the
 uniform density on `[-a, a]² = [-ξ/2, ξ/2]²`.  `var_i` is the variation in the direction `e_i`,
-`Var` the isotropic variation, which nothing here computes, and `var₁₂ := var₁ + var₂`.  For `ρ_ξ`, `var_i(ρ_ξ) = 2/ξ = 1/a` (lem:square_variation), so
-`var₁₂(ρ_ξ) = 2/a`, and
+`Var` the isotropic variation, which nothing here computes, and `var₁₂ := var₁ + var₂`.  For `ρ_ξ`,
+`var_i(ρ_ξ) = 2/ξ = 1/a`, so `var₁₂(ρ_ξ) = 2/a`, and
 
     θ_h = (h/2) var₁₂(ρ_ξ)
 
-is the `θ_δ` of Theorem C (thm:ulam), which gives
+is the `θ_δ` of Theorem C of the paper, which gives
 
     ‖(I − π_h) N_ξ‖₁ ≤ θ_h,   ‖N_ξ (I − π_h)‖₁ ≤ θ_h,   ‖(I − π_h) f‖₁ ≤ (h/2) var₁₂(f).
 
@@ -28,7 +28,7 @@ so `‖e‖₁ ≤ Σ_V · ‖(L_ξ − P_h) f_ξ‖₁` with `Σ_V ≥ ‖(I �
 `L_ξ − P_h = (I − π_h) N_ξ L_T + π_h N_ξ (I − π_h) L_T + π_h N_ξ π_h L_T (I − π_h)`, the first two
 terms are at most `θ_h` each on a density, and the third at most `(h/2) var₁₂(f_ξ)`;
 `f_ξ = N_ξ (L_T f_ξ)` gives `var_i(f_ξ) ≤ var_i(ρ_ξ)` (Theorem C, item 3), so
-`‖(L_ξ − P_h) f_ξ‖₁ ≤ 3θ_h = (3h/2) var₁₂(ρ_ξ)` a priori (prop:l1error with `θ₁ = θ₂ = θ_h`).
+`‖(L_ξ − P_h) f_ξ‖₁ ≤ 3θ_h = (3h/2) var₁₂(ρ_ξ)` a priori (the paper's L¹ error bound with `θ₁ = θ₂ = θ_h`).
 
 **The resolvent on `V`.** For `v ∈ V`, `(I − P_h)⁻¹ v = v + (I − P_h)⁻¹ P_h v` with
 `P_h v ∈ V_h`, the zero-sum grid vectors, and `‖P_h v‖₁ ≤ ‖v‖₁`; so `Σ_V ≤ 1 + Σ_grid` with
@@ -181,11 +181,10 @@ Bounds `F_k ≥ ‖Λ^k|_V‖_{L¹}`, `k = 1, …, length(C) + 1`, for `Λ = σ 
 Ulam projection of any dyadic refinement of the grid of squares of side `h`, or the identity
 (`Λ = L_ξ`), from bounds `C_k ≥ ‖P_h^k|_{V_h}‖₁` for the coarse `P_h = π_h N_ξ π_h L_T π_h`
 (`norms_of_powers_columns`; they bound `‖P_h^k|_V‖₁` as well, `P_h` ending with `π_h`).  It is the
-recursion eq:coarsefine of prop:coarsefine (after Galatolo, Monge, Nisoli 2020, Lemma 29 with
-(36), with the two constants kept apart), as `norms_of_powers_recursive_noise(θ₁, θ₂, C)` of
-RigorousInvariantMeasures, with `θ₁ ≥ ‖(I − π_h) N_ξ‖₁` and `θ₂ ≥ ‖N_ξ (I − π_h)‖₁` both
+coarse-fine recursion of the paper, with the two constants kept apart, as
+`norms_of_powers_recursive_noise(θ₁, θ₂, C)` of RigorousInvariantMeasures, with `θ₁ ≥ ‖(I − π_h) N_ξ‖₁` and `θ₂ ≥ ‖N_ξ (I − π_h)‖₁` both
 `θ_h = (h/2) var₁₂(ρ_ξ)`, rounded upward.  `first ≥ ‖Λ‖` on `V` is the `F_1` of
-eq:coarsefine; 1 for a Markov operator.
+the recursion; 1 for a Markov operator.
 """
 function coarse_fine_norms(C::AbstractVector{<:Real}, h::Float64, var12ρ::Float64; first::Real = 1.0)
     c = mul_up(0.5 * h, var12ρ)                   # h/2 is exact
@@ -204,7 +203,7 @@ end
 
 in `L_ξ − P_h = (I − π_h) N_ξ L + π_h N_ξ (I − π_h) L + π_h N_ξ π_h L (I − π_h)` the last term
 vanishes on `u`, which `π_h` fixes, and the other two are at most `θ_h` each (`‖u‖₁ = 1`; file
-docstring).  Hence, as in prop:l1error with `θ₁ = θ₂ = θ_h`,
+docstring).  Hence, as in the paper's L¹ error bound with `θ₁ = θ₂ = θ_h`,
 
     ‖u − f_ξ‖₁ ≤ Σ (h var₁₂(ρ_ξ) + ε1/(1 − ε2)),   ‖f̃ − u‖₁ = |Σf̃ − 1| ≤ ε2,
 

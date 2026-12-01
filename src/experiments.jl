@@ -53,7 +53,7 @@ end
 
 For the map `sys` on the grid of depth `depth` and the uniform noise on `[-a, a]²`: `k = 2^depth`
 cells a side, the side `h` of a cell (a dyadic fraction, exact), `var₁₂(ρ_ξ) = var₁(ρ_ξ) + var₂(ρ_ξ) = 2/a`
-(lem:square_variation) rounded upward, and the area of the domain.
+(computed in the paper) rounded upward, and the area of the domain.
 """
 function grid_constants(sys, depth::Int, a::Rational)
     Float64(a) == a || throw(ArgumentError("a = $a is not a double"))

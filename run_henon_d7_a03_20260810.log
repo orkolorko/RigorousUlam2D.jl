@@ -1,0 +1,25 @@
+### START depth=7 map=henon noises=0.3  2026-08-10T12:37:13-03:00
+  Activating project at `~/Code/RigorousUlam2D.jl/examples`
+┌ Info: Switching to OpenBLAS with ConsistentFPCSR = 1 flag enabled, guarantees
+└         correct floating point rounding mode over all threads.
+[ Info: OpenBLAS is giving correct rounding on a (1024,1024) test matrix on 16 threads
+CERTIFIED RESOLVENT ON A CIRCLE AROUND 1 — henon, depth 7 (n=16384), R=0.60
+Circle |z−1| = r encloses ONLY the Perron eigenvalue (all other |λ| ≤ R, so r < 1−R).
+σ₁₁ from the adaptive pearl cover = verified svdbox on G₁₁ — κ-FREE (exact-SVD escape).
+========================================================================================================
+noise   r      |G22|     s11(circle) s22(circle) floor       ‖(z−L)⁻¹‖ ≤ on |z−1|=r
+========================================================================================================
+0.300   0.30   0.1667    8.7871e-02  0.5333      4.6090e-02  21.6965
+0.300   0.20   0.1667    7.0992e-02  0.6333      4.0878e-02  24.4632
+0.300   0.10   0.1667    3.8409e-02  0.7333      2.4129e-02  41.4435
+========================================================================================================
+Multiply by ‖r_h‖ ≤ (δ/2)·var(f_h) to obtain the certified ‖f − f_h‖ error bound.
+Generating forwards to /home/isaia/.julia/artifacts/e4b0c40ccfbafe4214edd9d6b498b1082af34a35/lib/libopenblas64_.so (clear: 0, verbose: 1, suffix_hint: '(null)')
+ -> Autodetected symbol suffix "64_"
+ -> Autodetected interface ILP64 (64-bit)
+ -> Autodetected normal complex return style
+ -> Autodetected gfortran calling convention
+ -> CBLAS detected
+Processed 5146 symbols; forwarded 5067 symbols with 64-bit interface and mangling to a suffix of "64_"
+### DONE rc=0 elapsed=439m17s  2026-08-10T19:56:30-03:00
+indexed 3 row(s) from results/resolvent_circle_around1_henon_d7_a03.txt into results/index.jsonl

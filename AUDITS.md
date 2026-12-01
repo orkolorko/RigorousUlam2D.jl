@@ -131,3 +131,23 @@ Not covered: the records of the paper's table (on ibis and albatross; test/test_
 testset, recomputes their cheap parts and has not yet been run there), the column sweeps at depths
 8 and 9, and the trees at depth 12.  The entries above still hold for the code they name: the
 operations of the audited routines are unchanged.
+
+## 2026-12-01, at 52303aa: the records of the paper's table recomputed at the release code
+
+On ibis (32 cores, load about 34; Julia 1.13.4, 8 Julia threads, 16 BLAS threads with OpenBLAS
+ConsistentFPCSR, its rounding check passed), `julia --project=. -t 8 test/test_records.jl` at
+52303aa (main before v0.1.0, whose src/ is that of the release), 282 s wall clock with
+precompilation.  The records of all nine `PAPER_RECORDS` entries and the eight depth-6 sweeps of
+2026-11-16 were present, so nothing was skipped.
+
+Passed:
+
+- "the records of the paper, recomputed": 154 tests, 45.7 s.  The refined `C_j`, `Σ`, `k`, the
+  defects, the residuals `ε₁`, `ε₂`, the densities at depth ≤ 10 and the l1_transfer bounds
+  (`err`, `err_swapped`) of every row of Table 1 recomputed by the code of this commit from the
+  records written at d78ed9d, 9b89758, bde4b2c, 172fde7 and 07efe52 (old hashes) are equal, as
+  strings, to the recorded ones.
+- "the depth-6 sweeps of 2026-11-16, recomputed": 24 tests, 3 min 23 s.
+
+This closes the "Not covered" item of the entry of 2026-11-27 for the cheap parts of the table's
+records; the column sweeps at depths 8 and 9 and the trees at depth 12 are not recomputed.

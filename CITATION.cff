@@ -5,6 +5,7 @@ abstract: "Certified Ulam approximation of stationary densities of random maps o
 type: software
 version: "0.1.0"
 date-released: "2026-12-01"
+doi: "10.5281/zenodo.24709291"
 license: MIT
 repository-code: "https://github.com/orkolorko/RigorousUlam2D.jl"
 authors:

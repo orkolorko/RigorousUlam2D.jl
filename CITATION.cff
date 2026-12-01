@@ -1,0 +1,20 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it as below."
+title: "RigorousUlam2D.jl"
+abstract: "Certified Ulam approximation of stationary densities of random maps of the two-torus with additive BV noise."
+type: software
+license: MIT
+repository-code: "https://github.com/orkolorko/RigorousUlam2D.jl"
+authors:
+  - family-names: "Nisoli"
+    given-names: "Isaia"
+    orcid: "https://orcid.org/0000-0003-2474-594X"
+    affiliation: "Universidade Federal do Rio de Janeiro; Hokkaido University"
+keywords:
+  - "Ulam method"
+  - "random dynamical systems"
+  - "stationary density"
+  - "transfer operator"
+  - "computer-assisted proof"
+  - "interval arithmetic"
+  - "Julia"

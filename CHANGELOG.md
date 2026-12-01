@@ -4,6 +4,11 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Added (2026-12-01)
+
+`.zenodo.json` and `CITATION.cff`: author metadata (name, affiliations, ORCID) for the Zenodo
+archive of each GitHub release.
+
 ### History rewritten (2026-11-27)
 
 Four PDFs that are not this project's to publish (a bachelor thesis, the publisher's PDFs of two

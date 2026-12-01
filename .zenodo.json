@@ -1,0 +1,22 @@
+{
+  "title": "RigorousUlam2D.jl",
+  "description": "Certified Ulam approximation of stationary densities of random maps of the two-torus with additive BV noise: the computations of the paper \"Stationary densities of random maps with additive BV noise: existence, regularity and certified Ulam approximation\".",
+  "upload_type": "software",
+  "license": "MIT",
+  "creators": [
+    {
+      "name": "Nisoli, Isaia",
+      "affiliation": "Universidade Federal do Rio de Janeiro; Hokkaido University",
+      "orcid": "0000-0003-2474-594X"
+    }
+  ],
+  "keywords": [
+    "Ulam method",
+    "random dynamical systems",
+    "stationary density",
+    "transfer operator",
+    "computer-assisted proof",
+    "interval arithmetic",
+    "Julia"
+  ]
+}

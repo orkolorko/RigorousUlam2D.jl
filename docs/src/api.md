@@ -91,4 +91,5 @@ run_transfer
 transfer_bounds
 PAPER_RECORDS
 recertify_from_records
+latest_transfer_rows
 ```

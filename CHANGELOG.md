@@ -4,6 +4,12 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.1.0] (2026-12-01)
+
+First release, archived on Zenodo with the paper.  It contains the code that produced every
+certified number of the paper (Section 6 and Theorem E); the data are on Harvard Dataverse,
+doi:10.7910/DVN/2OTJ8O.  The package is not registered.
+
 ### Added (2026-12-01)
 
 `.zenodo.json` and `CITATION.cff`: author metadata (name, affiliations, ORCID) for the Zenodo

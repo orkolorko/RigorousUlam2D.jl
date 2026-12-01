@@ -3,6 +3,8 @@ message: "If you use this software, please cite it as below."
 title: "RigorousUlam2D.jl"
 abstract: "Certified Ulam approximation of stationary densities of random maps of the two-torus with additive BV noise."
 type: software
+version: "0.1.0"
+date-released: "2026-12-01"
 license: MIT
 repository-code: "https://github.com/orkolorko/RigorousUlam2D.jl"
 authors:

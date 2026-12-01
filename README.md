@@ -3,6 +3,7 @@
 [![Build Status](https://github.com/orkolorko/RigorousUlam2D.jl/actions/workflows/CI.yml/badge.svg?branch=main)](https://github.com/orkolorko/RigorousUlam2D.jl/actions/workflows/CI.yml?query=branch%3Amain)
 [![Docs](https://img.shields.io/badge/docs-dev-blue.svg)](https://orkolorko.github.io/RigorousUlam2D.jl/dev/)
 [![Coverage](https://codecov.io/gh/orkolorko/RigorousUlam2D.jl/branch/main/graph/badge.svg)](https://codecov.io/gh/orkolorko/RigorousUlam2D.jl)
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.24709291.svg)](https://doi.org/10.5281/zenodo.24709291)
 
 The computations of the paper
 

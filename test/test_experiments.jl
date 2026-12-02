@@ -7,6 +7,20 @@ using Serialization: deserialize
 
 @testset "experiment stages and the drivers' records" begin
     @testset "stages" begin
+        # a density row is found in the newest record that has it, not only in the newest record
+        dd = mktempdir()
+        r1 = joinpath(dd, "stationary_density.aaa1111.$(gethostname()).tsv")
+        r2 = joinpath(dd, "stationary_density.bbb2222.$(gethostname()).tsv")
+        open_record(r1, "# old\n", ["map", "depth", "a", "eps1"]); append_record(r1, ["lorenz", 12, 13 // 256, "1.0"])
+        append_record(r1, ["lorenz", 10, 13 // 256, "2.0"])
+        sleep(1.1)
+        open_record(r2, "# new\n", ["map", "depth", "a", "eps1"]); append_record(r2, ["lorenz", 10, 13 // 256, "3.0"])
+        recs = reverse(records(dd, "stationary_density"))
+        f12, row12 = RigorousUlam2D._density_row(recs, "lorenz", 12, 13 // 256)
+        f10, row10 = RigorousUlam2D._density_row(recs, "lorenz", 10, 13 // 256)
+        @test basename(f12) == basename(r1) && row12["eps1"] == "1.0"
+        @test basename(f10) == basename(r2) && row10["eps1"] == "3.0"
+        @test RigorousUlam2D._density_row(recs, "henon", 12, 13 // 256) === nothing
         @test ulam_system("henon").name == "henon" && ulam_system("lorenz").name == "lorenz"
         @test_throws ArgumentError ulam_system("tent")
         g = grid_constants(ulam_system("henon"), 6, 77 // 256)

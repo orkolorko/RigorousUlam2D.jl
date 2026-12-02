@@ -13,7 +13,7 @@ the run (`save_environment`), and carries the wall-clock time of the run in a co
 
 export run_blocks, run_stationary_density, run_column_sweep, run_transfer, transfer_bounds
 
-using CertifiedRecords: run_header, save_environment, recorded_keys, latest_record, read_record, read_endpoint
+using CertifiedRecords: run_header, save_environment, recorded_keys, latest_record, records, read_record, read_endpoint
 using Printf: @printf
 using Dates: Dates
 
@@ -189,10 +189,8 @@ function run_column_sweep(map::AbstractString, depth::Int, a::Rational; datadir:
     blkfile = blockfile
     t0 = time()
     P = noisy_ulam_operator(sys, Serialization.deserialize(blkfile), depth, a)
-    densrec = try latest_record(datadir, "stationary_density") catch; nothing end
-    densrow = densrec === nothing ? nothing :
-        findfirst(r -> r["map"] == map && r["depth"] == string(depth) && r["a"] == string(a), last(read_record(densrec)))
-    densfile = densrow === nothing ? nothing : last(read_record(densrec))[densrow]["density_file"]
+    found = _density_row(reverse(records(datadir, "stationary_density")), map, depth, a)
+    densfile = found === nothing ? nothing : found[2]["density_file"]
     u = densfile === nothing ? ulam_fixed_point(P.info.Amul, P.n).v :
         Serialization.deserialize(joinpath(datadir, densfile)).density
     length(u) == P.n || error("the density has length $(length(u)), the operator n = $(P.n)")
@@ -240,6 +238,16 @@ function transfer_bounds(Σ::Float64, g, ε1::Float64, ε2::Float64)
             err_swapped = swapped_error(Σ, g.h, g.var12ρ, ε1, ε2))
 end
 
+# the row of (map, depth, a) in the newest of `recs` that has one, with that record; `nothing` if none
+function _density_row(recs, map, depth, a)
+    for f in recs
+        rows = last(read_record(f))
+        i = findfirst(r -> r["map"] == map && r["depth"] == string(depth) && r["a"] == string(a), rows)
+        i === nothing || return (f, rows[i])
+    end
+    return nothing
+end
+
 """
     run_transfer(map, depth, a, fine; datadir, script = "bench/l1_transfer.jl") -> Vector of rows
 
@@ -266,12 +274,11 @@ function run_transfer(map::AbstractString, depth::Int, a::Rational, fine::Abstra
     environment = save_environment(record)
     powers = latest_record(datadir, "l1_mixing.$(map)_d$(depth)_$(_amp(a))")
     Cr = [rd(r["C_refined"]) for r in sort(last(read_record(powers)); by = r -> parse(Int, r["j"]))]
-    densrec = latest_record(datadir, "stationary_density")
-    dens = last(read_record(densrec))
+    densrecs = reverse(records(datadir, "stationary_density"))   # newest first
     g = grid_constants(ulam_system(map), depth, a)
 
     print(run_header(RigorousUlam2D, script; map, depth, a, fine,
-        powers = basename(powers), densities = basename(densrec)))
+        powers = basename(powers), densities = "the newest stationary_density record of this host with the row"))
     @printf("h = %.6g, var₁₂(ρ_ξ) = %.6g, (h/2) var₁₂(ρ_ξ) = %.6g, M = %d\n", g.h, g.var12ρ, mul_up(0.5 * g.h, g.var12ρ), length(Cr))
     F = coarse_fine_norms(Cr, g.h, g.var12ρ)
     s = any(<(1), F) ? sigma_from_norms(F) : nothing
@@ -284,10 +291,11 @@ function run_transfer(map::AbstractString, depth::Int, a::Rational, fine::Abstra
     rows = []
     for d in fine
         (map, string(depth), string(a), string(d)) in done && continue
-        i = findfirst(r -> r["map"] == map && r["depth"] == string(d) && r["a"] == string(a), dens)
-        i === nothing && (println("depth $d: no row in $(basename(densrec))"); continue)
+        found = _density_row(densrecs, map, d, a)
+        found === nothing && (println("depth $d: no row in any stationary_density record of this host"); continue)
+        densrec, drow = found
         g′ = grid_constants(ulam_system(map), d, a)
-        defect, ε1, ε2 = defect_apriori(g′.h, g′.var12ρ), rd(dens[i]["eps1"]), rd(dens[i]["eps2"])
+        defect, ε1, ε2 = defect_apriori(g′.h, g′.var12ρ), rd(drow["eps1"]), rd(drow["eps2"])
         if s === nothing
             append_record(record, [map, depth, a, d, "Inf", 0, write_endpoint(defect)[1], "Inf", "Inf", "Inf", "Inf",
                 basename(powers), basename(densrec), round(time() - t0; digits = 1), environment])

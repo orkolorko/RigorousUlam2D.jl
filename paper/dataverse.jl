@@ -26,7 +26,10 @@
 # records name; default coarse), DOI (unset: no upload), CONTACT (contact e-mail written into
 # metadata.json; default `git config user.email`), PRUNE (1: before the upload, delete from the draft
 # every file the deposit does not hold and every file it holds under the same name with other content,
-# by CertifiedRecords.dataverse_delete; default 0, which only lists the first and stops on the second).
+# by CertifiedRecords.dataverse_delete; default 0, which only lists the first and stops on the second),
+# PAYLOAD (an existing directory, e.g. a DataLad dataset: the deposit is copied into it at the paths it
+# has in the dataset, each copy checked against the manifest, and files there that the deposit does not
+# hold are listed, not removed).
 #
 #   julia --project=paper paper/dataverse.jl
 
@@ -40,6 +43,7 @@ const IMAGES = joinpath(ROOT, "images")
 const BLOCKS = Symbol(get(ENV, "BLOCKS", "coarse"))
 const DOI = get(ENV, "DOI", "")
 const PRUNE = get(ENV, "PRUNE", "0") == "1"
+const PAYLOAD = get(ENV, "PAYLOAD", "")
 
 commit = try readchomp(`git -C $(pkgdir(RigorousUlam2D)) rev-parse --short HEAD`) catch; "unknown" end
 host = gethostname()
@@ -150,6 +154,29 @@ meta = Dict("datasetVersion" => Dict(
 write(joinpath(out, "metadata.json"), CertifiedRecords.JSON.json(meta))
 @printf("%d files, %.1f MB, %d left out; wrote files.tsv, MANIFEST.sha256, README.md, metadata.json in %s\n",
         length(plan.files), sum(filesize(f.path) for f in plan.files) / 1e6, length(plan.excluded), out)
+
+# the payload tree: every file at its path in the dataset, with README.md and MANIFEST.sha256 at the root,
+# for a tool that deposits a directory as it stands (datalad's Dataverse sibling); each copy is checked
+# against the manifest
+if !isempty(PAYLOAD)
+    isdir(PAYLOAD) || error("PAYLOAD $PAYLOAD is not a directory")
+    for f in plan.files
+        dst = joinpath(PAYLOAD, f.directory, basename(f.path))
+        mkpath(dirname(dst))
+        isfile(dst) && file_sha256(dst) == sha[key(f)] && continue
+        cp(f.path, dst; force = true, follow_symlinks = true)
+        file_sha256(dst) == sha[key(f)] || error("$dst does not have the SHA-256 of the manifest")
+    end
+    for n in ("README.md", "MANIFEST.sha256")
+        cp(joinpath(out, n), joinpath(PAYLOAD, n); force = true)
+    end
+    want = Set(vcat(key.(plan.files), ["README.md", "MANIFEST.sha256"]))
+    have = [relpath(joinpath(r, n), PAYLOAD) for (r, _, ns) in walkdir(PAYLOAD) for n in ns
+            if !startswith(relpath(r, PAYLOAD), ".git") && !startswith(relpath(r, PAYLOAD), ".datalad") &&
+               n != ".gitattributes"]
+    extra = sort(setdiff(have, want))
+    println("payload in $PAYLOAD: $(length(want)) files", isempty(extra) ? "" : "; also there, not in the deposit: $(join(extra, ", "))")
+end
 
 isempty(DOI) && exit()
 up = vcat([(f.path, f.directory, f.description) for f in sort(plan.files; by = key)],

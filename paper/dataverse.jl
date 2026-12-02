@@ -29,7 +29,9 @@
 # by CertifiedRecords.dataverse_delete; default 0, which only lists the first and stops on the second),
 # PAYLOAD (an existing directory, e.g. a DataLad dataset: the deposit is copied into it at the paths it
 # has in the dataset, each copy checked against the manifest, and files there that the deposit does not
-# hold are listed, not removed).
+# hold are listed, not removed), STEP (with DOI: `upload`, the default, as above; `prune`, only the
+# deletions of PRUNE=1, for a draft another tool will fill; `check`, only the final comparison of the
+# draft with the deposit, an error if a file is missing, differs, or is there and not in the deposit).
 #
 #   julia --project=paper paper/dataverse.jl
 
@@ -44,6 +46,8 @@ const BLOCKS = Symbol(get(ENV, "BLOCKS", "coarse"))
 const DOI = get(ENV, "DOI", "")
 const PRUNE = get(ENV, "PRUNE", "0") == "1"
 const PAYLOAD = get(ENV, "PAYLOAD", "")
+const STEP = get(ENV, "STEP", "upload")
+STEP in ("prune", "upload", "check") || error("STEP must be prune, upload or check")
 
 commit = try readchomp(`git -C $(pkgdir(RigorousUlam2D)) rev-parse --short HEAD`) catch; "unknown" end
 host = gethostname()
@@ -191,18 +195,20 @@ clash = [k for (path, dir, _) in up for k in ((isempty(dir) ? "" : dir * "/") * 
          if haskey(before, k) && !same(before[k], path)]
 local_keys = Set((isempty(dir) ? "" : dir * "/") * basename(path) for (path, dir, _) in up)
 stale = sort(collect(setdiff(keys(before), local_keys)))
-if PRUNE
+if PRUNE || STEP == "prune"
     # only the draft: a file of a published version is not touched by this call
     for k in vcat(stale, clash)
         dataverse_delete(before[k]; token_file = default_token_file())
         println("deleted from the draft: $k")
         delete!(before, k)
     end
-else
+elseif STEP != "check"
     isempty(clash) || error("in the draft of $DOI with other content (delete them there first, or PRUNE=1): $(join(clash, ", "))")
     foreach(k -> println("in the draft but not in this deposit: $k"), stale)
 end
+STEP == "prune" && exit()
 for (path, dir, d) in up
+    STEP == "check" && break
     k = (isempty(dir) ? "" : dir * "/") * basename(path)
     haskey(before, k) && (println("already in the draft: $k"); continue)
     f = dataverse_add(DOI, path; directory = dir, description = d)
@@ -220,3 +226,4 @@ end
 extra = sort(collect(setdiff(keys(listed), local_keys)))
 println("the draft of $DOI lists every file, with the size and checksum of the local one",
         isempty(extra) ? ", and no other" : "; it also holds $(join(extra, ", "))")
+STEP == "check" && !isempty(extra) && error("the draft holds files the deposit does not")

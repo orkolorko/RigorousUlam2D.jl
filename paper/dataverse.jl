@@ -24,7 +24,9 @@
 #
 # Env: SOURCES (path of the sources file), BLOCKS (none | coarse | all: the deterministic blocks the
 # records name; default coarse), DOI (unset: no upload), CONTACT (contact e-mail written into
-# metadata.json; default `git config user.email`).
+# metadata.json; default `git config user.email`), PRUNE (1: before the upload, delete from the draft
+# every file the deposit does not hold and every file it holds under the same name with other content,
+# by CertifiedRecords.dataverse_delete; default 0, which only lists the first and stops on the second).
 #
 #   julia --project=paper paper/dataverse.jl
 
@@ -37,6 +39,7 @@ const DATA = joinpath(ROOT, "data")
 const IMAGES = joinpath(ROOT, "images")
 const BLOCKS = Symbol(get(ENV, "BLOCKS", "coarse"))
 const DOI = get(ENV, "DOI", "")
+const PRUNE = get(ENV, "PRUNE", "0") == "1"
 
 commit = try readchomp(`git -C $(pkgdir(RigorousUlam2D)) rev-parse --short HEAD`) catch; "unknown" end
 host = gethostname()
@@ -159,10 +162,18 @@ before = Dict(dkey(f) => f for f in dataverse_files(DOI; version = ":latest", to
 same(g, path) = g.size == filesize(path) && g.checksum == file_checksum(path, g.checksum_type)
 clash = [k for (path, dir, _) in up for k in ((isempty(dir) ? "" : dir * "/") * basename(path),)
          if haskey(before, k) && !same(before[k], path)]
-isempty(clash) || error("in the draft of $DOI with other content (delete them there first): $(join(clash, ", "))")
 local_keys = Set((isempty(dir) ? "" : dir * "/") * basename(path) for (path, dir, _) in up)
-for k in sort(collect(setdiff(keys(before), local_keys)))
-    println("in the draft but not in this deposit: $k")
+stale = sort(collect(setdiff(keys(before), local_keys)))
+if PRUNE
+    # only the draft: a file of a published version is not touched by this call
+    for k in vcat(stale, clash)
+        dataverse_delete(before[k]; token_file = default_token_file())
+        println("deleted from the draft: $k")
+        delete!(before, k)
+    end
+else
+    isempty(clash) || error("in the draft of $DOI with other content (delete them there first, or PRUNE=1): $(join(clash, ", "))")
+    foreach(k -> println("in the draft but not in this deposit: $k"), stale)
 end
 for (path, dir, d) in up
     k = (isempty(dir) ? "" : dir * "/") * basename(path)
@@ -179,4 +190,6 @@ for (path, dir, _) in up
     (g.size == filesize(path) && g.checksum == file_checksum(path, g.checksum_type)) ||
         error("$k: the draft has $(g.size) bytes and $(g.checksum_type) $(g.checksum), the local file differs")
 end
-println("the draft of $DOI lists every file, with the size and checksum of the local one")
+extra = sort(collect(setdiff(keys(listed), local_keys)))
+println("the draft of $DOI lists every file, with the size and checksum of the local one",
+        isempty(extra) ? ", and no other" : "; it also holds $(join(extra, ", "))")

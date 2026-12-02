@@ -4,7 +4,10 @@ Data for M. J. Pacifico, R. Bioni Liberalquino, I. Nisoli, *Stationary densities
 with additive BV noise: existence, regularity and certified Ulam approximation*: the computed
 stationary densities `f̃` of Theorem E, one for each row of its Table 1, and the records every
 number of that table was read from.  The code that wrote every file is RigorousUlam2D.jl,
-https://github.com/orkolorko/RigorousUlam2D.jl, at the commits named below.
+https://github.com/orkolorko/RigorousUlam2D.jl, at the commits named below.  Commits made
+before 27 November 2026 are named as they were when the files were written; the repository's
+history was rewritten that day, and its file `docs/commit-map.txt` gives the published commit of
+each of them.
 
 ## The systems
 

@@ -23,14 +23,14 @@ const DEPTH = parse(Int, get(ENV, "DEPTH", "10"))
 const A = let s = get(ENV, "A", "51//256"); p, q = parse.(Int, split(s, "//")); p // q end
 const PARTS = split(get(ENV, "PARTS", ""), ",")
 
-param(hdr, key) = (m = match(Regex("(?:^|, )$key = ([^,]+)"), join(hdr, ", ")); m === nothing ? error("no $key in the header") : strip(m.captures[1]))
+param(hdr, key) = header_param(hdr, key)
 summary = record_file(DATADIR, SCRIPT, RigorousUlam2D)
 (MAP, string(DEPTH), string(A)) in recorded_keys(summary, "map", "depth", "a") &&
     (println("$MAP depth $DEPTH a = $A is in $(basename(summary))"); exit())
 
 parts = map(PARTS) do f
     hdr, rows = read_record(joinpath(DATADIR, f))
-    params = [lstrip(l, ['#', ' ']) for l in hdr if occursin(" = ", l)]
+    params = hdr
     (param(params, "map") == MAP && param(params, "depth") == string(DEPTH) && param(params, "a") == string(A)) ||
         error("$f is for another configuration")
     r = parse.(Int, split(param(params, "cols"), ":"))

@@ -6,9 +6,9 @@ the commit (for the records of `CertifiedRecords`) and the host.
 """
 
 export ulam_system, block_file, record_file, grid_constants, noisy_ulam_operator, file_sha256,
-    record_column_sweep
+    record_column_sweep, header_param, summarise_column_sweep
 
-using CertifiedRecords: open_record, append_record, write_endpoint
+using CertifiedRecords: open_record, append_record, write_endpoint, read_record, read_endpoint, recorded_keys, run_header
 import SHA
 
 """
@@ -111,15 +111,63 @@ function record_column_sweep(powers::AbstractString, summary::AbstractString, ma
     for j in 1:M
         append_record(powers, [j, write_endpoint(C[j])[1], write_endpoint(Cr[j])[1], 53])
     end
+    return _append_sweep_summary(summary, header, map, depth, a, n, powers, Cr, seconds, environment; h, var12ρ)
+end
+
+# the summary row of a sweep whose refined bounds are Cr: sigma_from_norms, the defect and Σ_V times it
+function _append_sweep_summary(summary, header, map, depth, a::Rational, n, powers, Cr, seconds, environment; h, var12ρ)
     s = any(<(1), Cr) ? sigma_from_norms(Cr) : nothing
     defect = defect_apriori(h, var12ρ)
     err = s === nothing ? Inf : mul_up(s.V, defect)
     open_record(summary, header,
         ["map", "depth", "a", "n", "M", "powers_file", "Sigma_grid", "Sigma_V", "k", "defect", "err_apriori",
          "seconds", "environment"])
-    append_record(summary, [map, depth, a, n, M, basename(powers),
+    append_record(summary, [map, depth, a, n, length(Cr), basename(powers),
         s === nothing ? "Inf" : write_endpoint(s.grid)[1], s === nothing ? "Inf" : write_endpoint(s.V)[1],
         s === nothing ? 0 : s.k, write_endpoint(defect)[1], err === Inf ? "Inf" : write_endpoint(err)[1],
-        round(seconds; digits = 1), environment])
+        seconds isa Real ? round(seconds; digits = 1) : seconds, environment])
     return s
+end
+
+"""
+    header_param(header_lines, key) -> String
+
+The value of `key` in the parameter lines `# k = v, k = v, …` of a record's header (as
+`run_header` writes them, and `read_record` returns them); an error if it is absent.
+"""
+function header_param(hdr, key::AbstractString)
+    lines = [lstrip(l, ['#', ' ']) for l in hdr if occursin(" = ", l)]
+    m = match(Regex("(?:^|, )" * key * " = ([^,]+)"), join(lines, ", "))
+    m === nothing && error("no $key in the header")
+    return String(strip(m.captures[1]))
+end
+
+"""
+    summarise_column_sweep(powers; datadir, script) -> sigma_from_norms result or nothing
+
+The summary row of a column sweep, rebuilt from its record of bounds `powers` alone, for a sweep
+whose summary row was not written (the summary record of its run could not be opened, being
+an annexed read-only file).  The map, depth, amplitude, `n` and the environment are read from the
+header of `powers`, and its refined bounds are checked to be `refine_norms_of_powers` of its
+`C_j`, bit for bit; the row is appended to `datadir/l1_mixing.<commit>.<host>.tsv` of this
+package's commit, under a header naming this script and `powers`, with `seconds` written
+`unknown` (it was not recorded with the bounds).  A configuration already summarised in that
+record is not written again.
+"""
+function summarise_column_sweep(powers::AbstractString; datadir::AbstractString,
+                                 script::AbstractString = "bench/l1_mixing_summary.jl")
+    hdr, rows = read_record(powers)
+    map = header_param(hdr, "map"); depth = parse(Int, header_param(hdr, "depth"))
+    ps = parse.(Int, split(header_param(hdr, "a"), "//")); a = ps[1] // ps[2]
+    n = parse(Int, header_param(hdr, "n")); environment = header_param(hdr, "environment")
+    rows = sort(rows; by = r -> parse(Int, r["j"]))
+    rd(s) = Float64(read_endpoint(s, 53), RoundUp)
+    C = [rd(r["C"]) for r in rows]; Cr = [rd(r["C_refined"]) for r in rows]
+    refine_norms_of_powers(C, length(C)) == Cr || error("$powers: C_refined is not refine_norms_of_powers of C")
+    summary = record_file(datadir, "l1_mixing", RigorousUlam2D)
+    (map, string(depth), string(a)) in recorded_keys(summary, "map", "depth", "a") && return nothing
+    g = grid_constants(ulam_system(map), depth, a)
+    header = run_header(RigorousUlam2D, script; powers = basename(powers))
+    return _append_sweep_summary(summary, header, map, depth, a, n, powers, Cr, "unknown", environment;
+                                 h = g.h, var12ρ = g.var12ρ)
 end

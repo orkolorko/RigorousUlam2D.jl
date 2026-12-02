@@ -81,6 +81,16 @@ using Serialization: deserialize
         u = deserialize(joinpath(data, only(filter(r -> r["depth"] == "6", d6))["density_file"])).density
         Cwhole = norms_of_powers_columns(P.info.Bmul!, P.n, 40; η1 = P.info.η1, eta1A = P.info.eta1A,
                                          normP = P.normP, u, block = 8)
+        # the summary row rebuilt from the record of bounds alone equals the one the sweep wrote
+        sdir = mktempdir()
+        pw6 = latest_record(data, "l1_mixing.lorenz_d6_a3-8")
+        cp(pw6, joinpath(sdir, basename(pw6)))
+        summarise_column_sweep(joinpath(sdir, basename(pw6)); datadir = sdir)
+        @test summarise_column_sweep(joinpath(sdir, basename(pw6)); datadir = sdir) === nothing   # already there
+        new6 = only(last(read_record(latest_record(sdir, "l1_mixing"))))
+        old6 = only(filter(r -> r["depth"] == "6", last(read_record(latest_record(data, "l1_mixing")))))
+        @test all(new6[c] == old6[c] for c in ("map", "depth", "a", "n", "M", "Sigma_grid", "Sigma_V", "k", "defect", "err_apriori"))
+        @test new6["seconds"] == "unknown"
         # a run of a recorded configuration does nothing
         drv("l1_mixing.jl", (lor..., "DEPTH" => "6", "A" => "3//8", "M" => "40"))
         drv("l1_transfer.jl", (lor..., "DEPTH" => "6", "A" => "3//8", "FINE" => "7"))

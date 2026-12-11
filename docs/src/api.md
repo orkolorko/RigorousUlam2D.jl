@@ -71,6 +71,8 @@ block_file
 record_file
 file_sha256
 record_column_sweep
+header_param
+summarise_column_sweep
 write_density_hdf5
 DENSITY_HDF5_ORDERING
 write_block_hdf5

@@ -38,6 +38,14 @@ jobs:
       - uses: julia-actions/cache@v3
       - uses: julia-actions/julia-buildpkg@v1
       - uses: julia-actions/julia-runtest@v1
+        with:
+          # The default `auto` turns this on for CompatHelper/Dependabot PRs.
+          # BallArithmetic, CertifiedRecords and RigorousInvariantMeasures are
+          # pinned to git revisions via [sources] in Project.toml, and Pkg's
+          # get_latest_compatible_version then fails with "reducing over an
+          # empty collection" before any test runs. With [sources] pins the
+          # registry's latest version is never used anyway.
+          force_latest_compatible_version: false
       - uses: julia-actions/julia-processcoverage@v1
       - uses: codecov/codecov-action@v7
         with:

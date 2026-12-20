@@ -216,3 +216,26 @@ recorded bounds hold and are not the smallest these `C_i` give.
 Not covered: the column sweeps beyond the sample; the trees and blocks of `bench/tree_deepen.jl`;
 the records of the three sweeps (bde4b2c twice, 172fde7), of the Hénon transfer (2a75ede) and of the
 contracting Lorenz transfer (172fde7) carry the flag "working tree dirty", and what differed from the commit is not on record.
+
+## 2026-12-20, at e88a6a3 and 462c7ab: the recursion with min(1, C_i), all eleven rows of Table 1
+
+Until e88a6a3 `coarse_fine_norms` gave the recursion the `C_i` above 1 as they are, where the paper
+(section "Certified computation", "The bound Σ") takes `min(1, C_i)`.  The l1_transfer records made before
+it hold, and their `Σ` and bounds are larger; the entries above describe those.  The table is now
+figures.table_bounds.e88a6a3.ibis.tex, from l1_transfer.e88a6a3.ibis.tsv (every sweep on record, run on
+ibis, 1 thread).  The sweeps, the densities and the coarse depths of the rows are unchanged.  Logs in
+~/ResearchData/RigorousUlam2D_Data/logs: `l1_transfer.all_sweeps.e88a6a3.ibis.log`,
+`audit_row.<map>_a<p>-<q>.<commit>.ibis.log`, `test_records.e88a6a3.ibis.log`, `<example>.records.462c7ab.ibis.log`.
+
+Passed, for each of the eleven rows, by `bench/audit_row.jl` on ibis (Julia 1.13.5, 8 threads, 16 BLAS
+threads, 20 to 63 s a row): the four checks listed in the entry above, the first with `min(1, C_i)` in the
+recursion.  Six rows ran at e88a6a3; the five whose sweep is of d78ed9d (Lorenz-like a = 77/256,
+51/256, 51/512, Hénon a = 77/256, 51/256) ran at 462c7ab, after the check of the header field `u` was
+corrected to accept the density record, which those sweeps name in place of the density file.  The
+source code of the two commits differs in a docstring only.
+
+Passed, over all eleven rows: `test/test_records.jl` at e88a6a3, 188 tests of the records and 24 of the
+depth-6 sweeps (4 threads, 155 s); the three examples of docs/literate in `MODE=records` at 462c7ab,
+every row "(as recorded)"; `Pkg.test()` at e88a6a3 on nighthawk, 1125 and 6 tests.
+
+Not covered: what the entry above lists as not covered.

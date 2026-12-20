@@ -12,8 +12,8 @@
 # ``[-1, 1]^2``, with additive uniform noise on a square of side ``ξ``.  The first component is
 # increasing in ``y`` and the second depends on ``x`` alone, which is what `fibred_area` uses
 # (`henon_system`).  The table has three rows for this map, ``ξ = 77/128`` from the coarse depth 9,
-# ``ξ = 51/128`` from depth 8 and ``ξ = 51/256`` from depth 10 (from depths 8 and 9 the recursion does
-# not reach ``F_k < 1``); at ``ξ = 13/128`` it did not reach it from depth 8, the one that was run.
+# ``ξ = 51/128`` from depth 8 and ``ξ = 51/256`` from depth 10 (from depth 8 the recursion does not reach
+# ``F_k < 1``, and from depth 9 the bound is larger); at ``ξ = 13/128`` it did not reach it from depth 8, the one that was run.
 #
 # Run as `MODE=check julia --project=paper docs/literate/henon.jl` (the default: small depths, then the
 # table from the records where they are on this machine), `MODE=records` (the table from the
@@ -87,7 +87,7 @@ end
 # ## The coarse-fine recursion and the L¹ bounds
 #
 # With ``θ_δ = (δ/2)(\mathrm{var}_1(ρ_ξ) + \mathrm{var}_2(ρ_ξ)) = 2δ/ξ`` (Theorem C), the paper's
-# coarse-fine recursion with ``θ_1 = θ_2 = θ_{δ_0}`` turns the ``C_j`` of the coarse grid into ``F_k ≥
+# coarse-fine recursion with ``θ_1 = θ_2 = θ_{δ_0}`` turns the ``\min(1, C_j)`` of the coarse grid into ``F_k ≥
 # \|Λ^k|_V\|_{L^1}`` for the Ulam operator ``Λ`` of every finer grid and for ``L_ξ`` itself; once some
 # ``F_k < 1``, ``Σ`` bounds ``\|(I - Λ)^{-1}|_V\|_{L^1}``.  On the fine grid of side ``δ``,
 # ``\|f_ξ - \tilde f\|_1 ≤ 3Σθ_δ + Σε_1/(1 - ε_2) + ε_2`` (direct) and

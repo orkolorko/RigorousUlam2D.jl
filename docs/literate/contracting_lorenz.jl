@@ -88,7 +88,7 @@ end
 # ## The coarse-fine recursion and the L¹ bounds
 #
 # With ``θ_δ = (δ/2)(\mathrm{var}_1(ρ_ξ) + \mathrm{var}_2(ρ_ξ)) = 2δ/ξ`` (Theorem C), the paper's
-# coarse-fine recursion with ``θ_1 = θ_2 = θ_{δ_0}`` turns the ``C_j`` of the coarse grid into ``F_k ≥
+# coarse-fine recursion with ``θ_1 = θ_2 = θ_{δ_0}`` turns the ``\min(1, C_j)`` of the coarse grid into ``F_k ≥
 # \|Λ^k|_V\|_{L^1}`` for the Ulam operator ``Λ`` of every finer grid and for ``L_ξ`` itself; once some
 # ``F_k < 1``, ``Σ`` bounds ``\|(I - Λ)^{-1}|_V\|_{L^1}``.  On the fine grid of side ``δ``,
 # ``\|f_ξ - \tilde f\|_1 ≤ 3Σθ_δ + Σε_1/(1 - ε_2) + ε_2`` (direct) and

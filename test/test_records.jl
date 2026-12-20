@@ -1,6 +1,6 @@
 # The records behind Table 1 and the figures of the paper, recomputed from the code of this
 # commit and compared with what is on record, bit for bit.  The records are those of
-# figures.sources.37da9f4.ibis.txt (paper/figures.jl at 37da9f4 on ibis), in the data directory
+# figures.sources.e88a6a3.ibis.txt (paper/figures.jl at e88a6a3 on ibis), in the data directory
 # ~/ResearchData/RigorousUlam2D_Data/data (or RIGOROUSULAM2D_DATADIR); a record whose content is
 # not on this machine is skipped, so on a machine without the data this testset checks nothing.
 #

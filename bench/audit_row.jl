@@ -93,7 +93,8 @@ P = noisy_ulam_operator(sys, load(r["blockfile"]), e.coarse, A)
 u = load(r["density_file"]).density
 tp = @elapsed fp = ulam_fixed_point(P.info.Amul, P.n; tol = 1e-14, maxiter = 20_000)
 check("power iteration, $(fp.iterations) iterations ($(round(tp; digits = 1)) s)", string(fp.iterations) == r["iterations"] && fp.v == u)
-check("the sweep read this density", occursin("u = $(r["density_file"])", join(hdr, "\n")))
+# the sweeps of d78ed9d name the stationary_density record in u, the later ones the density file of its row
+check("the sweep read this density", header_param(hdr, "u") in (r["density_file"], e.density_record))
 check("the sweep read this block", occursin("blockfile = $(r["blockfile"])", join(hdr, "\n")))
 
 println("3. $SAMPLE columns of the sweep at depth $(e.coarse), $M powers")

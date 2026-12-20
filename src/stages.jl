@@ -318,8 +318,8 @@ end
 """
     PAPER_RECORDS
 
-The records behind Table 1 of the paper, as `paper/figures.jl` at 37da9f4 on ibis read them
-(`figures.sources.37da9f4.ibis.txt`): one named tuple `(map, a, coarse, density_record,
+The records behind Table 1 of the paper, as `paper/figures.jl` at e88a6a3 on ibis read them
+(`figures.sources.e88a6a3.ibis.txt`): one named tuple `(map, a, coarse, density_record,
 powers_record)` per row of the table, `coarse` the depth of the column sweep and `a` the noise
 half-width (`ξ = 2a`); the bounds are those at depth 12.
 """

@@ -239,3 +239,21 @@ depth-6 sweeps (4 threads, 155 s); the three examples of docs/literate in `MODE=
 every row "(as recorded)"; `Pkg.test()` at e88a6a3 on nighthawk, 1125 and 6 tests.
 
 Not covered: what the entry above lists as not covered.
+
+## 2026-12-20, at 59d9fb9: the records of the paper's table recomputed at the release code of 0.2.0
+
+On ibis (32 cores; Julia 8 threads, 16 BLAS threads with OpenBLAS ConsistentFPCSR, its rounding check
+passed), `julia --project=. -t 8 test/test_records.jl` at 59d9fb9, whose `src/` is that of v0.2.0,
+1 min 24 s wall clock.  The records of all eleven `PAPER_RECORDS` entries and the eight depth-6 sweeps
+of 2026-11-16 were present, so nothing was skipped.
+
+Passed:
+
+- "the records of the paper, recomputed": 188 tests, 12.9 s.  The refined `C_j`, `Σ`, `k`, the
+  defects, the residuals `ε₁`, `ε₂`, the densities at depth ≤ 10 and the l1_transfer bounds
+  (`err`, `err_swapped`) of every row of Table 1, the last from the records written at e88a6a3.
+- "the depth-6 sweeps of 2026-11-16, recomputed": 24 tests, 1 min 4 s.
+
+From e88a6a3 to 59d9fb9 `src/` changes only in how the run records are opened (`_open_record`), so the
+entry above, at e88a6a3 and 462c7ab, still holds.  Not recomputed: the column sweeps at depths 8 to 10
+and the trees at depth 12.

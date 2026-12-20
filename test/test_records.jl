@@ -1,6 +1,6 @@
 # The records behind Table 1 and the figures of the paper, recomputed from the code of this
 # commit and compared with what is on record, bit for bit.  The records are those of
-# figures.sources.2a75ede.ibis.txt (paper/figures.jl at 2a75ede on ibis), in the data directory
+# figures.sources.37da9f4.ibis.txt (paper/figures.jl at 37da9f4 on ibis), in the data directory
 # ~/ResearchData/RigorousUlam2D_Data/data (or RIGOROUSULAM2D_DATADIR); a record whose content is
 # not on this machine is skipped, so on a machine without the data this testset checks nothing.
 #
@@ -18,8 +18,9 @@
 # - the coarsest row (depth 8, or 10) of the density record, from its block: the power iteration, ε₁, ε₂, the
 #   coordinate variations and the density itself.
 #
-# Not recomputed: the column sweeps at depths 8 and 9 (2658 s on 16 threads of ibis for one at
-# depth 8), the trees of bench/tree_deepen.jl, and the depth-12 densities.
+# Not recomputed here: the column sweeps at depths 8 to 10 (2658 s on 16 threads of ibis for one at
+# depth 8), the trees of bench/tree_deepen.jl, and the depth-12 densities
+# (bench/audit_row.jl evaluates the residual of the latter and iterates a sample of the columns).
 #
 # The second testset recomputes whole column sweeps at depth 6: the records
 # l1_mixing.<map>_d6_a<p>-<q>.nighthawk.jls of the L¹ column sweep of 2026-11-16 (RigorousUlam2D

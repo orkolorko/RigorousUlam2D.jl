@@ -318,8 +318,8 @@ end
 """
     PAPER_RECORDS
 
-The records behind Table 1 of the paper, as `paper/figures.jl` at 2a75ede on ibis read them
-(`figures.sources.2a75ede.ibis.txt`): one named tuple `(map, a, coarse, density_record,
+The records behind Table 1 of the paper, as `paper/figures.jl` at 37da9f4 on ibis read them
+(`figures.sources.37da9f4.ibis.txt`): one named tuple `(map, a, coarse, density_record,
 powers_record)` per row of the table, `coarse` the depth of the column sweep and `a` the noise
 half-width (`ξ = 2a`); the bounds are those at depth 12.
 """
@@ -327,12 +327,14 @@ const PAPER_RECORDS = [
     (map = "lorenz", a = 77 // 256, coarse = 8, density_record = "stationary_density.d78ed9d.ibis.tsv", powers_record = "l1_mixing.lorenz_d8_a77-256.d78ed9d.ibis.tsv"),
     (map = "lorenz", a = 51 // 256, coarse = 8, density_record = "stationary_density.d78ed9d.ibis.tsv", powers_record = "l1_mixing.lorenz_d8_a51-256.d78ed9d.ibis.tsv"),
     (map = "lorenz", a = 51 // 512, coarse = 9, density_record = "stationary_density.d78ed9d.ibis.tsv", powers_record = "l1_mixing.lorenz_d9_a51-512.d78ed9d.ibis.tsv"),
-    (map = "lorenz", a = 13 // 256, coarse = 9, density_record = "stationary_density.bde4b2c.albatross.tsv", powers_record = "l1_mixing.lorenz_d9_a13-256.9b89758.ibis.tsv"),
+    (map = "lorenz", a = 13 // 256, coarse = 10, density_record = "stationary_density.bde4b2c.albatross.tsv", powers_record = "l1_mixing.lorenz_d10_a13-256.bde4b2c.albatross.tsv"),
     (map = "mlorenz_rho18-5", a = 77 // 256, coarse = 8, density_record = "stationary_density.172fde7.albatross.tsv", powers_record = "l1_mixing.mlorenz_rho18-5_d8_a77-256.172fde7.albatross.tsv"),
     (map = "mlorenz_rho18-5", a = 51 // 256, coarse = 8, density_record = "stationary_density.172fde7.albatross.tsv", powers_record = "l1_mixing.mlorenz_rho18-5_d8_a51-256.172fde7.albatross.tsv"),
     (map = "mlorenz_rho18-5", a = 51 // 512, coarse = 8, density_record = "stationary_density.172fde7.albatross.tsv", powers_record = "l1_mixing.mlorenz_rho18-5_d8_a51-512.172fde7.albatross.tsv"),
+    (map = "mlorenz_rho18-5", a = 13 // 256, coarse = 9, density_record = "stationary_density.172fde7.albatross.tsv", powers_record = "l1_mixing.mlorenz_rho18-5_d9_a13-256.172fde7.albatross.tsv"),
     (map = "henon", a = 77 // 256, coarse = 9, density_record = "stationary_density.d78ed9d.ibis.tsv", powers_record = "l1_mixing.henon_d9_a77-256.d78ed9d.ibis.tsv"),
     (map = "henon", a = 51 // 256, coarse = 8, density_record = "stationary_density.d78ed9d.ibis.tsv", powers_record = "l1_mixing.henon_d8_a51-256.d78ed9d.ibis.tsv"),
+    (map = "henon", a = 51 // 512, coarse = 10, density_record = "stationary_density.d78ed9d.ibis.tsv", powers_record = "l1_mixing.henon_d10_a51-512.bde4b2c.ibis.tsv"),
 ]
 export PAPER_RECORDS, recertify_from_records, latest_transfer_rows
 

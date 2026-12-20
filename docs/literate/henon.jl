@@ -11,9 +11,9 @@
 # attractor: ``F(x, y) = (\tfrac23(1 - A(\tfrac32 x)^2 + \tfrac12 y),\ \tfrac9{10} x)`` on the torus
 # ``[-1, 1]^2``, with additive uniform noise on a square of side ``ξ``.  The first component is
 # increasing in ``y`` and the second depends on ``x`` alone, which is what `fibred_area` uses
-# (`henon_system`).  The table has two rows for this map, ``ξ = 77/128`` from the coarse depth 9 and
-# ``ξ = 51/128`` from depth 8; at ``ξ = 51/256`` and ``ξ = 13/128`` the recursion did not reach
-# ``F_k < 1`` from the coarse grids that were run.
+# (`henon_system`).  The table has three rows for this map, ``ξ = 77/128`` from the coarse depth 9,
+# ``ξ = 51/128`` from depth 8 and ``ξ = 51/256`` from depth 10 (from depths 8 and 9 the recursion does
+# not reach ``F_k < 1``); at ``ξ = 13/128`` it did not reach it from depth 8, the one that was run.
 #
 # Run as `MODE=check julia --project=paper docs/literate/henon.jl` (the default: small depths, then the
 # table from the records where they are on this machine), `MODE=records` (the table from the

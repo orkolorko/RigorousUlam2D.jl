@@ -12,9 +12,8 @@
 #
 # with ``ρ = 18/5`` (`metzger_lorenz_system`, named `mlorenz_rho18-5`), and additive uniform noise
 # on a square of side ``ξ``.  The first component is increasing on each branch, ``|T'(x)| = 2ρ|x|``,
-# and the fibres contract like ``|x|^6``.  The table has three rows for this map, ``ξ = 77/128``,
-# ``51/128`` and ``51/256``, all from the coarse depth 8; at ``ξ = 13/128`` the recursion did not
-# reach ``F_k < 1`` from depth 8.
+# and the fibres contract like ``|x|^6``.  The table has four rows for this map: ``ξ = 77/128``,
+# ``51/128`` and ``51/256`` from the coarse depth 8, and ``ξ = 13/128`` from depth 9.
 #
 # Run as `MODE=check julia --project=paper docs/literate/contracting_lorenz.jl` (the default: small
 # depths, then the table from the records where they are on this machine), `MODE=records` (the

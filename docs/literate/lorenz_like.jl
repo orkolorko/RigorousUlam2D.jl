@@ -13,7 +13,7 @@
 # square of side ``ξ``.  The first component depends on ``x`` alone and the second is monotone in
 # ``y``, with an inverse whose integral over an interval of ``x`` is in closed form (`fibred_area`).
 # The table has four rows for this map: ``ξ = 77/128`` and ``51/128`` from the coarse depth 8,
-# ``ξ = 51/256`` and ``13/128`` from depth 9.
+# ``ξ = 51/256`` from depth 9 and ``ξ = 13/128`` from depth 10.
 #
 # Run as `MODE=check julia --project=paper docs/literate/lorenz_like.jl` (the default: small depths, then
 # the table from the records where they are on this machine), `MODE=records` (the table from the

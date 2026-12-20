@@ -182,3 +182,37 @@ Passed:
 
 This closes the "Not covered" item of the entry of 2026-11-27 for the cheap parts of the table's
 records; the column sweeps at depths 8 and 9 and the trees at depth 12 are not recomputed.
+
+## 2026-12-20, at da524cd: the three rows added to Table 1 after d0b864a
+
+Hénon a = 51/512 (ξ = 51/256) from coarse depth 10, Lorenz-like a = 13/256 (ξ = 13/128) from coarse
+depth 10, contracting Lorenz a = 13/256 from coarse depth 9; the table is
+figures.table_bounds.37da9f4.ibis.tex, the records those of `PAPER_RECORDS` at da524cd.  On ibis (32
+cores, Julia 1.13.5, 16 BLAS threads); logs `logs/{audit_row.<map>_a<p>-<q>,test_records,
+<example>.records}.da524cd.ibis.log` in ~/ResearchData/RigorousUlam2D_Data.
+
+Passed, for each of the three rows, by `bench/audit_row.jl` (8 Julia threads, 23 to 62 s a row):
+
+- `Σ`, the direct and the swapped bound at depth 12 against the statements of the paper, written out
+  in 256-bit arithmetic apart from src/l1_error.jl: the recursion
+  `F_{n+1} = C_n F_1 + θF_n + Σ_{i<n} C_i θ(F_{n−1−i} + F_{n−i})` of Proposition coarsefine with `θ = 2δ₀/ξ`,
+  `F_0 = F_1 = 1`, `F_{n+1} ≤ F_n` and `F_{i+j} ≤ F_i F_j`; `Σ = min_k Σ_{i<k} F_i/(1 − F_k)`; and
+  `3θ_δ Σ + Σε₁/(1 − ε₂) + ε₂`, `Σ(2θ_δ + ε₁/(1 − ε₂)) + ε₂` of Proposition l1error with `θ_δ = 2δ/ξ`.  Each
+  recorded value is above the one found, by less than 1e-10 of it.
+- The reference density `u` of the column sweep: the power iteration from the block the sweep read
+  gives the stored vector, bit for bit.
+- 24 columns of the sweep (8 at the start, 8 in the middle, 8 at the end of the grid) iterated for the
+  150 powers: none exceeds the recorded `C_j`.
+- `ε₁`, `ε₂` at depth 12, by one product with the stored density: equal to the recorded ones.
+
+Passed, over all eleven rows: `test/test_records.jl`, 188 tests of the records and 24 of the depth-6
+sweeps (8 Julia threads; 15.3 s and 1 min 23 s); the three examples of docs/literate in `MODE=records`,
+every row "(as recorded)".
+
+The recorded `Σ` uses the `C_i` above 1 as they are.  The paper allows `min(1, C_i)` in the recursion
+(section "Certified computation", "The bound Σ"); with it `Σ` is smaller, 16.5 against 20.5 for the Hénon row, so the
+recorded bounds hold and are not the smallest these `C_i` give.
+
+Not covered: the column sweeps beyond the sample; the trees and blocks of `bench/tree_deepen.jl`;
+the records of the three sweeps (bde4b2c twice, 172fde7), of the Hénon transfer (2a75ede) and of the
+contracting Lorenz transfer (172fde7) carry the flag "working tree dirty", and what differed from the commit is not on record.

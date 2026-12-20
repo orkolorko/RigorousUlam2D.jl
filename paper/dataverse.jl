@@ -22,6 +22,11 @@
 # which compares the checksum Dataverse reports with the local one; afterwards the listing of the
 # draft is compared with the manifest.  Nothing is published.
 #
+# With DOI set the API token is the first thing the run deals with, before any file is read: it is taken
+# from the file DATAVERSE_TOKEN_FILE names, by default ~/.config/wtools/dataverse-token
+# (CertifiedRecords.default_token_file), or asked for at the terminal when there is no such file, and the
+# dataset is listed with it; a run without a token, or with one Dataverse refuses, stops there.
+#
 # Env: SOURCES (path of the sources file), BLOCKS (none | coarse | all: the deterministic blocks the
 # records name; default coarse), DOI (unset: no upload), CONTACT (contact e-mail written into
 # metadata.json; default `git config user.email`), PRUNE (1: before the upload, delete from the draft
@@ -31,7 +36,8 @@
 # has in the dataset, each copy checked against the manifest, and files there that the deposit does not
 # hold are listed, not removed), STEP (with DOI: `upload`, the default, as above; `prune`, only the
 # deletions of PRUNE=1, for a draft another tool will fill; `check`, only the final comparison of the
-# draft with the deposit, an error if a file is missing, differs, or is there and not in the deposit).
+# draft with the deposit, an error if a file is missing, differs, or is there and not in the deposit), DATAVERSE_TOKEN_FILE (with DOI:
+# the path of the file that holds the API token, see above).
 #
 #   julia --project=paper paper/dataverse.jl
 
@@ -48,6 +54,43 @@ const PRUNE = get(ENV, "PRUNE", "0") == "1"
 const PAYLOAD = get(ENV, "PAYLOAD", "")
 const STEP = get(ENV, "STEP", "upload")
 STEP in ("prune", "upload", "check") || error("STEP must be prune, upload or check")
+
+"""
+    ensure_token(doi)
+
+Make sure that `default_token_file()` is a file with an API token Dataverse accepts for listing `doi`,
+or stop.  If there is no such file the token is asked for at the terminal, without echo, and kept in a
+temporary file readable by this user only, which Julia removes at exit; `DATAVERSE_TOKEN_FILE` is
+pointed at it, since CertifiedRecords takes a token only as the path of a file.  Whether the token may
+edit the dataset is not tested here.
+"""
+function ensure_token(doi)
+    file = default_token_file()
+    if !isfile(file)
+        stdin isa Base.TTY || error("no Dataverse API token file at $file, and no terminal to ask for the " *
+                                    "token at: set DATAVERSE_TOKEN_FILE to the path of the file that holds it")
+        println("no Dataverse API token file at $file")
+        secret = Base.getpass("Dataverse API token (not shown)")
+        println()
+        file, io = mktemp()
+        write(io, secret)
+        close(io)
+        Base.shred!(secret)
+        ENV["DATAVERSE_TOKEN_FILE"] = file
+    end
+    isempty(strip(read(file, String))) && error("the Dataverse API token is empty")
+    # the status is taken out of the exception, which holds the request and with it the token
+    status = try
+        dataverse_files(doi; version = ":latest", token_file = file)
+        200
+    catch e
+        hasproperty(e, :status) ? e.status : nameof(typeof(e))
+    end
+    status == 200 || error(status == 401 ? "Dataverse refuses the API token (401): wrong or expired" :
+                           "Dataverse does not list $doi with this token ($status)")
+    println("Dataverse accepts the API token and lists $doi")
+end
+isempty(DOI) || ensure_token(DOI)
 
 commit = try readchomp(`git -C $(pkgdir(RigorousUlam2D)) rev-parse --short HEAD`) catch; "unknown" end
 host = gethostname()
@@ -214,7 +257,7 @@ for (path, dir, d) in up
     f = dataverse_add(DOI, path; directory = dir, description = d)
     println("added $(dkey(f)), $(f.size) bytes, $(f.checksum_type) $(f.checksum)")
 end
-listed = Dict((isempty(f.directory) ? "" : f.directory * "/") * f.label => f for f in
+listed = Dict(dkey(f) => f for f in
               dataverse_files(DOI; version = ":draft", token_file = default_token_file()))
 for (path, dir, _) in up
     k = (isempty(dir) ? "" : dir * "/") * basename(path)

@@ -13,7 +13,6 @@ IntervalBoxes = "43d83c95-ebbb-40ec-8188-24586a1458ed"
 LinearAlgebra = "37e2e46d-f89d-539d-b4ee-838fcccc9c8e"
 Printf = "de0858da-6303-5e67-8744-51eddeeeb8d7"
 RigorousInvariantMeasures = "6103b61f-200f-420b-b397-2cbeef157920"
-SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
 Serialization = "9e88b42a-f829-5b0c-bbe9-9e923198166b"
 SparseArrays = "2f01184e-e22b-5df5-ae63-d93ebab69eaf"
 
@@ -22,7 +21,7 @@ HDF5 = "f67ccb44-e63f-5c2f-98bd-6dc0ccc4ba2f"
 
 [sources]
 BallArithmetic = {rev = "19c6924b3c5e0894029f075203fa27e7bc989310", url = "https://github.com/JuliaBallArithmetic/BallArithmetic.jl.git"}
-CertifiedRecords = {rev = "c6630f03faf8dcd5f1a86705fa986e8a81d52057", url = "https://github.com/orkolorko/CertifiedRecords.jl.git"}
+CertifiedRecords = {rev = "1e49c4892c7e467b259d9dd8e7c8f78c09f931f3", url = "https://github.com/orkolorko/CertifiedRecords.jl.git"}
 RigorousInvariantMeasures = {rev = "ceae111216ce94a3ace3e1cb6b4b215260c4846a", url = "https://github.com/JuliaDynamics/RigorousInvariantMeasures.jl.git"}
 
 [extensions]
@@ -43,7 +42,8 @@ julia = "1.13"
 [extras]
 HDF5 = "f67ccb44-e63f-5c2f-98bd-6dc0ccc4ba2f"
 Random = "9a3f8284-a2c9-5f02-9a11-845980a1fd5c"
+SHA = "ea8e919c-243c-51af-8825-aaa63cd721ce"
 Test = "8dfed614-e22c-5e08-85e1-65c5234f0b40"
 
 [targets]
-test = ["HDF5", "Random", "Test"]
+test = ["HDF5", "Random", "SHA", "Test"]

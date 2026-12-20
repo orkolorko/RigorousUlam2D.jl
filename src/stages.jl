@@ -207,7 +207,7 @@ function run_column_sweep(map::AbstractString, depth::Int, a::Rational; datadir:
         normP = P.normP, u, block, verbose = true, cols = cs)
     @printf("columns: %d × %d products in %.1f s\n", length(cs), M, tc)
     if part !== nothing
-        open_record(part, header * "# environment = $environment\n# seconds = $(round(tc; digits = 1))\n", ["j", "C", "bits"])
+        open_record(part, header * "# environment = $environment\n# seconds = $(round(tc; digits = 1))\n", ["j", "C", "bits"]; dataverse_safe = false)
         for j in 1:M
             append_record(part, [j, write_endpoint(C[j])[1], 53])
         end
@@ -249,14 +249,14 @@ function _density_row(recs, map, depth, a)
 end
 
 """
-    run_transfer(map, depth, a, fine; datadir, script = "bench/l1_transfer.jl") -> Vector of rows
+    run_transfer(map, depth, a, fine; datadir, records_host = gethostname(), script = "bench/l1_transfer.jl") -> Vector of rows
 
 The L¹ error of the stationary density on the finer grids of the depths `fine`, from the column
 sweep of the coarse depth `depth`.  The refined bounds `C_k ≥ ‖P_h^k|_{V_h}‖₁` of the latest
-l1_mixing record of this host go through `coarse_fine_norms` (the paper's coarse-fine recursion, with
+l1_mixing record of the host `records_host` go through `coarse_fine_norms` (the paper's coarse-fine recursion, with
 `θ₁ = θ₂ = θ_h = (h/2) var₁₂(ρ_ξ)` of Theorem C) to `F_k ≥ ‖Λ^k|_V‖₁` for `Λ` the noisy Ulam operator
 `P_{h'}` of any finer dyadic grid, or `L_ξ`; `sigma_from_norms(F).grid` bounds `‖(I − Λ)⁻¹|_V‖₁`.  For
-each fine depth with a row in the latest stationary_density record (its `ε₁`, `ε₂`; the defect is
+each fine depth with a row in the latest stationary_density record of that host (its `ε₁`, `ε₂`; the defect is
 recomputed, `defect_apriori(h', var₁₂(ρ_ξ))`), as in the paper's L¹ error bound:
 
     ‖f_ξ − f_{h'}‖₁ ≤ Σ · 3θ_{h'},   ‖f̃ − f_{h'}‖₁ ≤ fixed_point_distance(Σ, ε₁, ε₂),
@@ -266,19 +266,19 @@ operation rounds upward; the inputs are read back exactly.  Each fine depth not 
 `datadir/l1_transfer.<commit>.<host>.tsv` gets a row there; the rows written are returned.
 """
 function run_transfer(map::AbstractString, depth::Int, a::Rational, fine::AbstractVector{Int};
-        datadir::AbstractString, script::AbstractString = "bench/l1_transfer.jl")
+        datadir::AbstractString, records_host::AbstractString = gethostname(), script::AbstractString = "bench/l1_transfer.jl")
     t0 = time()
     rd(s) = Float64(read_endpoint(s, 53), RoundUp)        # exact for a double written by write_endpoint; upward otherwise
     record = record_file(datadir, "l1_transfer", RigorousUlam2D)
     done = recorded_keys(record, "map", "coarse_depth", "a", "fine_depth")
     environment = save_environment(record)
-    powers = latest_record(datadir, "l1_mixing.$(map)_d$(depth)_$(_amp(a))")
+    powers = latest_record(datadir, "l1_mixing.$(map)_d$(depth)_$(_amp(a))"; host = records_host)
     Cr = [rd(r["C_refined"]) for r in sort(last(read_record(powers)); by = r -> parse(Int, r["j"]))]
-    densrecs = reverse(records(datadir, "stationary_density"))   # newest first
+    densrecs = reverse(records(datadir, "stationary_density"; host = records_host))   # newest first
     g = grid_constants(ulam_system(map), depth, a)
 
     print(run_header(RigorousUlam2D, script; map, depth, a, fine,
-        powers = basename(powers), densities = "the newest stationary_density record of this host with the row"))
+        powers = basename(powers), densities = "the newest stationary_density record of $records_host with the row"))
     @printf("h = %.6g, var₁₂(ρ_ξ) = %.6g, (h/2) var₁₂(ρ_ξ) = %.6g, M = %d\n", g.h, g.var12ρ, mul_up(0.5 * g.h, g.var12ρ), length(Cr))
     F = coarse_fine_norms(Cr, g.h, g.var12ρ)
     s = any(<(1), F) ? sigma_from_norms(F) : nothing
@@ -292,7 +292,7 @@ function run_transfer(map::AbstractString, depth::Int, a::Rational, fine::Abstra
     for d in fine
         (map, string(depth), string(a), string(d)) in done && continue
         found = _density_row(densrecs, map, d, a)
-        found === nothing && (println("depth $d: no row in any stationary_density record of this host"); continue)
+        found === nothing && (println("depth $d: no row in any stationary_density record of $records_host"); continue)
         densrec, drow = found
         g′ = grid_constants(ulam_system(map), d, a)
         defect, ε1, ε2 = defect_apriori(g′.h, g′.var12ρ), rd(drow["eps1"]), rd(drow["eps2"])

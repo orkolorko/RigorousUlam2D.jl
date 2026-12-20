@@ -1,4 +1,7 @@
-@testset "deposit_plan and write_manifest" begin
+using CertifiedRecords: write_manifest
+import SHA
+
+@testset "deposit_plan, and the manifest of its files" begin
     root = mktempdir()
     data, images = mkpath(joinpath(root, "data")), mkpath(joinpath(root, "images"))
     put(dir, name, s) = (write(joinpath(dir, name), s); joinpath(dir, name))
@@ -25,7 +28,7 @@
     put(images, "figures.table_bounds.c1.h.tex", "table")
     put(images, "figures.density_lorenz_a77-256_d12.c1.h.pdf", "pdf")
     put(images, "figures.density_lorenz_a77-256_d12.c0.h.pdf", "older commit")
-    sha(s) = bytes2hex(RigorousUlam2D.SHA.sha256(s))
+    sha(s) = bytes2hex(SHA.sha256(s))
     src = put(images, "figures.sources.c1.h.txt",
         "== l1_transfer.c0.h.tsv\n# bench/l1_transfer.jl on h\n" *
         "lorenz a = 77//256: density d.lorenz.jls, powers powers.lorenz.tsv\n" *

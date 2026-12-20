@@ -3,13 +3,11 @@
 #
 #   1. the paper's formulas in exact rational and 256-bit arithmetic, from the recorded C_j and ε₁, ε₂:
 #      the coarse-fine recursion (Proposition "coarsefine") with θ₁ = θ₂ = 2δ₀/ξ, each F_{n+1}
-#      capped by F_n (F_1 = 1) and the F_k refined by F_{i+j} ≤ F_i F_j, Σ = Σ_{i<k} F_i/(1 − F_k) at
+#      capped by F_n (F_1 = 1), every C_i by 1 and the F_k refined by F_{i+j} ≤ F_i F_j, Σ = Σ_{i<k} F_i/(1 − F_k) at
 #      the k that makes it smallest, and the direct and swapped bounds (Proposition "l1error") with
 #      θ = 2δ/ξ at depth 12.  Written here from the statements, not through the routines of
 #      src/l1_error.jl: each recorded bound must be at least the value found here, and larger by less
-#      than 1e-10 of it.  The recorded bounds use the C_i as they are, also those above 1; the values
-#      with every C_i replaced by min(1, C_i), which the paper allows and which are smaller, are printed
-#      beside them, and a recorded bound must be at least those too;
+#      than 1e-10 of it;
 #   2. the density on the coarse grid, the vector u of the column sweep: the power iteration from its
 #      block gives the stored vector, bit for bit;
 #   3. SAMPLE columns of the sweep, in three groups of consecutive columns at the start, the middle
@@ -64,7 +62,7 @@ println("1. the formulas of the paper")
 setprecision(BigFloat, 256) do
     ξ = 2A
     θ(d) = BigFloat(2 * (side // 2^d) // ξ)                     # θ_δ = 2δ/ξ
-    c = [BigFloat(rd(r["C_refined"])) for r in prow]
+    c = [min(big(1.0), BigFloat(rd(r["C_refined"]))) for r in prow]   # ‖P^i|_V‖ ≤ 1
     ε1, ε2 = BigFloat(rd(drow(FINE)["eps1"])), BigFloat(rd(drow(FINE)["eps2"]))
     function bounds(c)
         Ci(i) = i == 0 ? big(1.0) : c[i]
@@ -83,11 +81,9 @@ setprecision(BigFloat, 256) do
         res = Σ * ε1 / (1 - ε2) + ε2
         return (Σ, 3 * θ(FINE) * Σ + res, 2 * θ(FINE) * Σ + res)
     end
-    as_recorded, capped = bounds(c), bounds(min.(c, 1))
-    for (name, col, x, y) in zip(("Σ", "direct bound", "swapped bound"), ("Sigma", "err", "err_swapped"), as_recorded, capped)
+    for (name, col, x) in zip(("Σ", "direct bound", "swapped bound"), ("Sigma", "err", "err_swapped"), bounds(c))
         r = BigFloat(rd(tr[col]))
-        check("$name: recorded $(tr[col]), formula $(Float64(x)), with min(1, C_i) $(Float64(y))",
-              0 <= r - x < 1e-10 * x && r >= y)
+        check("$name: recorded $(tr[col]), formula $(Float64(x))", 0 <= r - x < 1e-10 * x)
     end
 end
 

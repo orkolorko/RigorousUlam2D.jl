@@ -35,7 +35,8 @@ const RECDIR = expanduser(get(ENV, "RIGOROUSULAM2D_DATADIR", "~/ResearchData/Rig
 
 const TABLE = [(e.map, e.a, e.density_record, e.powers_record) for e in PAPER_RECORDS]
 
-_have(f) = isfile(joinpath(RECDIR, f))          # false for an annexed file whose content is elsewhere
+# false for an annexed file whose content is elsewhere: a broken link, or, unlocked, the pointer to it
+_have(f) = (p = joinpath(RECDIR, f); isfile(p) && (filesize(p) > 1000 || !startswith(read(p, String), "/annex/objects/")))
 _rd(s) = s == "Inf" ? Inf : Float64(read_endpoint(s, 53), RoundUp)
 _wr(x) = x == Inf ? "Inf" : write_endpoint(x)[1]
 _params(hdr) = Dict(m.captures[1] => strip(m.captures[2])

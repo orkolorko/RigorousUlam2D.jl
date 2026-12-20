@@ -69,7 +69,6 @@ swapped_error
 ```@docs
 block_file
 record_file
-file_sha256
 record_column_sweep
 header_param
 summarise_column_sweep
@@ -80,7 +79,6 @@ BLOCK_HDF5_FORMAT
 BLOCK_HDF5_SCRIPT
 DATAVERSE_FILE_LIMIT
 deposit_plan
-write_manifest
 ```
 
 ## The stages of a run

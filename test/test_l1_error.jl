@@ -146,11 +146,11 @@ const RIMl = RigorousInvariantMeasures
                 Cb = big.(C) .+ big(2)^-80
                 @test sigma_from_norms(Cb).grid >= sum(min(1, Cb[i]) for i in 1:sigma_from_norms(Cb).k-1; init = big(1)) /
                                                      (1 - Cb[sigma_from_norms(Cb).k])
-                # the recursion of coarse_fine_norms, in BigFloat with the same constant
+                # the recursion of coarse_fine_norms, in BigFloat with the same constant and min(1, C_k)
                 h, var12ρ = 2.0^-9, 2 / (51 / 512)
                 F = coarse_fine_norms(C, h, var12ρ)
                 c = big(h) / 2 * big(var12ρ)
-                Cx(k) = k == 0 ? big(1) : big(C[k])
+                Cx(k) = k == 0 ? big(1) : min(big(1), big(C[k]))
                 Fx = Vector{BigFloat}(undef, M + 1); Fx[1] = 1
                 F0(k) = k == 0 ? big(1) : Fx[k]
                 for n in 1:M
@@ -160,7 +160,8 @@ const RIMl = RigorousInvariantMeasures
                 for k in 2:M+1                                 # submultiplicative extension, exactly
                     Fx[k] = min(Fx[k], minimum(Fx[i] * Fx[k-i] for i in 1:k-1))
                 end
-                @test all(F .>= Fx)
+                @test all(F .>= Fx) && all(F .<= Fx .* (1 + big(1e-12)))   # an uncapped C_k fails the second
+                @test F == coarse_fine_norms(min.(1.0, C), h, var12ρ)
             end
             # coordinate_variations: the edge sums |m_i − m_j|/h, upward
             k = 8; h = 2.0 / k

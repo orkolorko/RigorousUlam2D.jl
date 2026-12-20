@@ -4,6 +4,17 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+### Changed (2026-12-20)
+
+- `coarse_fine_norms` gives the recursion `min(1, C_k)` in place of `C_k`, as the paper states it and as
+  `sigma_from_norms` already did; `Σ` and the bounds of the rows whose `C_k` start above 1 are smaller.
+  The l1_transfer records of earlier commits hold the larger, valid values.
+- `run_transfer` takes `records_host` (`RECORDS_HOST` in `bench/l1_transfer.jl`), the host whose sweep and
+  density records are read.
+- CertifiedRecords at 1e49c48: `write_manifest` and `file_sha256` are its functions, no longer exported here;
+  `paper/dataverse.jl` takes the API token from `DATAVERSE_API_TOKEN` or `pass`, and tries it before it
+  reads any file.
+
 ## [0.1.0] (2026-12-01)
 
 First release, archived on Zenodo with the paper.  It contains the code that produced every

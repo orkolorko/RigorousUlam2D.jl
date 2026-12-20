@@ -32,7 +32,7 @@ using Serialization: deserialize
         dir = mktempdir()
         r = record_file(dir, "l1_mixing", RigorousUlam2D)
         p = record_file(dir, "l1_mixing.lorenz_d8_a77-256", RigorousUlam2D)
-        for f in (r, p); open_record(f, "# test\n", ["x"]); end
+        for f in (r, p); open_record(f, "# test\n", ["x"]; dataverse_safe = false); end
         @test latest_record(dir, "l1_mixing") == r
         @test latest_record(dir, "l1_mixing.lorenz_d8_a77-256") == p
         # the stage is noisy_operator of the permuted block

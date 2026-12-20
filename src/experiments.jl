@@ -5,11 +5,10 @@ block of `bench/tree_deepen.jl`; and the file names, which carry the script, the
 the commit (for the records of `CertifiedRecords`) and the host.
 """
 
-export ulam_system, block_file, record_file, grid_constants, noisy_ulam_operator, file_sha256,
+export ulam_system, block_file, record_file, grid_constants, noisy_ulam_operator,
     record_column_sweep, header_param, summarise_column_sweep
 
-using CertifiedRecords: open_record, append_record, write_endpoint, read_record, read_endpoint, recorded_keys, run_header
-import SHA
+using CertifiedRecords: open_record, append_record, write_endpoint, read_record, read_endpoint, recorded_keys, run_header, file_sha256
 
 """
     ulam_system(name; kwargs...) -> (; name, F, domain, area)
@@ -84,14 +83,6 @@ function noisy_ulam_operator(sys, blk, depth::Int, a::Rational)
 end
 
 """
-    file_sha256(path) -> String
-
-The SHA-256 of a file's bytes, in hexadecimal: written in the header of a record so that the
-parts of a split run can be checked to have read the same input.
-"""
-file_sha256(path::AbstractString) = bytes2hex(open(SHA.sha256, path))
-
-"""
     record_column_sweep(powers, summary, map, depth, a, C, header, environment, seconds; h, var12ρ, n)
 
 What `bench/l1_mixing.jl` and `bench/l1_mixing_merge.jl` record of a whole column sweep: the
@@ -107,7 +98,8 @@ function record_column_sweep(powers::AbstractString, summary::AbstractString, ma
                              C::Vector{Float64}, header, environment, seconds; h, var12ρ, n)
     M = length(C)
     Cr = refine_norms_of_powers(C, M)
-    open_record(powers, header * "# environment = $environment\n", ["j", "C", "C_refined", "bits"])
+    # the name holds `a<p>-<q>`, which readers and the published dataset rely on
+    open_record(powers, header * "# environment = $environment\n", ["j", "C", "C_refined", "bits"]; dataverse_safe = false)
     for j in 1:M
         append_record(powers, [j, write_endpoint(C[j])[1], write_endpoint(Cr[j])[1], 53])
     end

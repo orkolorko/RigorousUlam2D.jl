@@ -8,7 +8,7 @@
 #   files.tsv         one row per file of the deposit: directory in the dataset, name, bytes, SHA-256,
 #                     description, local path (`deposit_plan`); the files left out, with the reason,
 #                     in excluded.tsv
-#   MANIFEST.sha256   the SHA-256 of every file by its path in the dataset (`write_manifest`)
+#   MANIFEST.sha256   the SHA-256 of every file by its path in the dataset (`CertifiedRecords.write_manifest`)
 #   README.md         paper/dataverse_README.md, with the rows of the table, the files and the
 #                     header of every record appended
 #   metadata.json     the citation metadata of the dataset, in the JSON of the Dataverse native API
@@ -23,9 +23,13 @@
 # draft is compared with the manifest.  Nothing is published.
 #
 # With DOI set the API token is the first thing the run deals with, before any file is read: it is taken
-# from the file DATAVERSE_TOKEN_FILE names, by default ~/.config/wtools/dataverse-token
-# (CertifiedRecords.default_token_file), or asked for at the terminal when there is no such file, and the
-# dataset is listed with it; a run without a token, or with one Dataverse refuses, stops there.
+# from DATAVERSE_API_TOKEN or, if that is not set, from `pass show dataverse/api-token`
+# (CertifiedRecords.DATAVERSE_TOKEN_CMD), and the dataset is listed with it; a run without a token, or with
+# one Dataverse refuses, stops there.  On a machine without the password store the token comes from one
+# that has it, through the standard input of ssh, so that it is in no command line and in no file:
+#
+#   pass show dataverse/api-token | ssh <machine> 'read -r DATAVERSE_API_TOKEN; export DATAVERSE_API_TOKEN;
+#       cd <this package> && DOI=... julia --project=paper paper/dataverse.jl'
 #
 # Env: SOURCES (path of the sources file), BLOCKS (none | coarse | all: the deterministic blocks the
 # records name; default coarse), DOI (unset: no upload), CONTACT (contact e-mail written into
@@ -36,8 +40,8 @@
 # has in the dataset, each copy checked against the manifest, and files there that the deposit does not
 # hold are listed, not removed), STEP (with DOI: `upload`, the default, as above; `prune`, only the
 # deletions of PRUNE=1, for a draft another tool will fill; `check`, only the final comparison of the
-# draft with the deposit, an error if a file is missing, differs, or is there and not in the deposit), DATAVERSE_TOKEN_FILE (with DOI:
-# the path of the file that holds the API token, see above).
+# draft with the deposit, an error if a file is missing, differs, or is there and not in the deposit),
+# DATAVERSE_API_TOKEN (with DOI: the API token, see above).
 #
 #   julia --project=paper paper/dataverse.jl
 
@@ -55,42 +59,13 @@ const PAYLOAD = get(ENV, "PAYLOAD", "")
 const STEP = get(ENV, "STEP", "upload")
 STEP in ("prune", "upload", "check") || error("STEP must be prune, upload or check")
 
-"""
-    ensure_token(doi)
-
-Make sure that `default_token_file()` is a file with an API token Dataverse accepts for listing `doi`,
-or stop.  If there is no such file the token is asked for at the terminal, without echo, and kept in a
-temporary file readable by this user only, which Julia removes at exit; `DATAVERSE_TOKEN_FILE` is
-pointed at it, since CertifiedRecords takes a token only as the path of a file.  Whether the token may
-edit the dataset is not tested here.
-"""
-function ensure_token(doi)
-    file = default_token_file()
-    if !isfile(file)
-        stdin isa Base.TTY || error("no Dataverse API token file at $file, and no terminal to ask for the " *
-                                    "token at: set DATAVERSE_TOKEN_FILE to the path of the file that holds it")
-        println("no Dataverse API token file at $file")
-        secret = Base.getpass("Dataverse API token (not shown)")
-        println()
-        file, io = mktemp()
-        write(io, secret)
-        close(io)
-        Base.shred!(secret)
-        ENV["DATAVERSE_TOKEN_FILE"] = file
-    end
-    isempty(strip(read(file, String))) && error("the Dataverse API token is empty")
-    # the status is taken out of the exception, which holds the request and with it the token
-    status = try
-        dataverse_files(doi; version = ":latest", token_file = file)
-        200
-    catch e
-        hasproperty(e, :status) ? e.status : nameof(typeof(e))
-    end
-    status == 200 || error(status == 401 ? "Dataverse refuses the API token (401): wrong or expired" :
-                           "Dataverse does not list $doi with this token ($status)")
-    println("Dataverse accepts the API token and lists $doi")
+# The token first, and a listing of the dataset with it: the run stops here, before any file is read, if
+# there is no token or Dataverse refuses it.  It is kept in DATAVERSE_API_TOKEN for the rest of this
+# process, where CertifiedRecords looks before it runs `pass`, so that `pass` is asked once.
+if !isempty(DOI)
+    ENV["DATAVERSE_API_TOKEN"] = CertifiedRecords._dataverse_key(nothing, DATAVERSE_TOKEN_CMD)
+    println("$DOI lists $(length(dataverse_files(DOI; version = ":latest", auth = true))) files; the API token is accepted")
 end
-isempty(DOI) || ensure_token(DOI)
 
 commit = try readchomp(`git -C $(pkgdir(RigorousUlam2D)) rev-parse --short HEAD`) catch; "unknown" end
 host = gethostname()
@@ -232,7 +207,7 @@ up = vcat([(f.path, f.directory, f.description) for f in sort(plan.files; by = k
 # a file already in the draft with the same size and checksum is not sent again; one there under the same
 # name with other content stops the run before anything is sent, since adding it would make a second copy
 dkey(f) = (isempty(f.directory) ? "" : f.directory * "/") * f.label
-before = Dict(dkey(f) => f for f in dataverse_files(DOI; version = ":latest", token_file = default_token_file()))
+before = Dict(dkey(f) => f for f in dataverse_files(DOI; version = ":latest", auth = true))
 same(g, path) = g.size == filesize(path) && g.checksum == file_checksum(path, g.checksum_type)
 clash = [k for (path, dir, _) in up for k in ((isempty(dir) ? "" : dir * "/") * basename(path),)
          if haskey(before, k) && !same(before[k], path)]
@@ -241,7 +216,7 @@ stale = sort(collect(setdiff(keys(before), local_keys)))
 if PRUNE || STEP == "prune"
     # only the draft: a file of a published version is not touched by this call
     for k in vcat(stale, clash)
-        dataverse_delete(before[k]; token_file = default_token_file())
+        dataverse_delete(before[k])
         println("deleted from the draft: $k")
         delete!(before, k)
     end
@@ -258,7 +233,7 @@ for (path, dir, d) in up
     println("added $(dkey(f)), $(f.size) bytes, $(f.checksum_type) $(f.checksum)")
 end
 listed = Dict(dkey(f) => f for f in
-              dataverse_files(DOI; version = ":draft", token_file = default_token_file()))
+              dataverse_files(DOI; version = ":draft", auth = true))
 for (path, dir, _) in up
     k = (isempty(dir) ? "" : dir * "/") * basename(path)
     haskey(listed, k) || error("$k is not in the draft of $DOI")

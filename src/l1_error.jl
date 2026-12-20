@@ -183,12 +183,14 @@ Ulam projection of any dyadic refinement of the grid of squares of side `h`, or 
 (`norms_of_powers_columns`; they bound `‖P_h^k|_V‖₁` as well, `P_h` ending with `π_h`).  It is the
 coarse-fine recursion of the paper, with the two constants kept apart, as
 `norms_of_powers_recursive_noise(θ₁, θ₂, C)` of RigorousInvariantMeasures, with `θ₁ ≥ ‖(I − π_h) N_ξ‖₁` and `θ₂ ≥ ‖N_ξ (I − π_h)‖₁` both
-`θ_h = (h/2) var₁₂(ρ_ξ)`, rounded upward.  `first ≥ ‖Λ‖` on `V` is the `F_1` of
-the recursion; 1 for a Markov operator.
+`θ_h = (h/2) var₁₂(ρ_ξ)`, rounded upward.  `P_h` is a Markov operator, so `‖P_h^k|_V‖₁ ≤ 1` and the
+recursion is given `min(1, C_k)`, as `sigma_from_norms` takes it (the paper, "The bound Σ"); the
+routine of RigorousInvariantMeasures uses the norms as it gets them.  `first ≥ ‖Λ‖` on `V` is the
+`F_1` of the recursion; 1 for a Markov operator.
 """
 function coarse_fine_norms(C::AbstractVector{<:Real}, h::Float64, var12ρ::Float64; first::Real = 1.0)
     c = mul_up(0.5 * h, var12ρ)                   # h/2 is exact
-    return RIM.norms_of_powers_recursive_noise(c, c, [Float64(x, RoundUp) for x in C]; first)
+    return RIM.norms_of_powers_recursive_noise(c, c, [min(1.0, Float64(x, RoundUp)) for x in C]; first)
 end
 
 """

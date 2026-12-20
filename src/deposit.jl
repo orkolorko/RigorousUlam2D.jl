@@ -1,12 +1,12 @@
 """
 The files of a data deposit for the computed results of `RigorousUlam2D.tex`, collected from the
-sources file that `paper/figures.jl` writes beside the table and the figures, and the SHA-256
-manifest of them.  The deposit itself is made by `paper/dataverse.jl`.
+sources file that `paper/figures.jl` writes beside the table and the figures.  The deposit itself,
+with its SHA-256 manifest (`CertifiedRecords.write_manifest`), is made by `paper/dataverse.jl`.
 """
 
-export DATAVERSE_FILE_LIMIT, BLOCK_HDF5_SCRIPT, deposit_plan, write_manifest
+export DATAVERSE_FILE_LIMIT, BLOCK_HDF5_SCRIPT, deposit_plan
 
-using CertifiedRecords: read_record
+using CertifiedRecords: read_record, file_sha256
 
 "The largest file, in bytes, that Harvard Dataverse accepts by upload: 2.5 GiB."
 const DATAVERSE_FILE_LIMIT = 2_684_354_560
@@ -149,21 +149,4 @@ function deposit_plan(sources::AbstractString; data::AbstractString, images::Abs
             occursin(".marginal_", f) ? "figure of x-marginals of computed densities" : "figure of a computed density")
     end
     return (; commit, host, rows, files, excluded, fine = [joinpath(data, b) for b in fine])
-end
-
-"""
-    write_manifest(path, files) -> Dict{String,String}
-
-Write to `path` the SHA-256 of every entry of `files` (as `deposit_plan` returns them), one line
-`<sha256>  <directory>/<name>` each, sorted by that name, in the format `sha256sum -c` reads from
-the root of the deposit; returns the hashes by `<directory>/<name>`.
-"""
-function write_manifest(path::AbstractString, files)
-    h = Dict("$(f.directory)/$(basename(f.path))" => file_sha256(f.path) for f in files)
-    open(path, "w") do io
-        for k in sort(collect(keys(h)))
-            println(io, h[k], "  ", k)
-        end
-    end
-    return h
 end

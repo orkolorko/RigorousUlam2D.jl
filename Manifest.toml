@@ -737,7 +737,7 @@ version = "0.3.0"
 deps = ["BallArithmetic", "CertifiedRecords", "Dates", "ForwardDiff", "IntervalArithmetic", "IntervalBoxes", "LinearAlgebra", "Printf", "RigorousInvariantMeasures", "Serialization", "SparseArrays"]
 path = "."
 uuid = "2cbaba54-1f7c-42c5-a2df-29a8df60aaff"
-version = "0.1.0"
+version = "0.2.0"
 
     [deps.RigorousUlam2D.extensions]
     RigorousUlam2DHDF5Ext = "HDF5"

@@ -88,7 +88,7 @@ function run_blocks(map::AbstractString; root::AbstractString, d0::Int = 4, d1::
             U = m.U, host, script = splitext(basename(script))[1], commits, header, environment,
             julia = string(VERSION), threads = Threads.nthreads(), time = tr))
         # diagnostics, summed in floating point: not bounds
-        open_record(record, header, ["map", "depth", "level", "bisect", "xinv", "d1", "nnz_L_lo", "nnz_U",
+        _open_record(record, header, ["map", "depth", "level", "bisect", "xinv", "d1", "nnz_L_lo", "nnz_U",
             "colsum_L_lo_min_fl", "colsum_L_hi_max_fl", "U_1_fl", "U_inf_fl", "read_seconds", "seconds", "file", "environment"])
         append_record(record, [map, m.depth, level, bisect, xinv, d1, nnz(m.L_lo), nnz(m.U), lo[1], hi[2],
             _colmax(m.U), _rowmax(m.U), round(tr; digits = 1), round(time() - t0; digits = 1), basename(outfile(m.depth)), environment])
@@ -140,7 +140,7 @@ function run_stationary_density(map::AbstractString, depth::Int, a::Rational; da
     @printf("ε₁ ≤ %.3e, ε₂ ≤ %.3e, var₁(f̃) ≤ %.6g, var₂(f̃) ≤ %.6g, (3h/2) var₁₂(ρ_ξ) = %.6g\n", res.ε1, res.ε2, cv.var1, cv.var2, defect)
 
     Serialization.serialize(densfile, (; map, depth, a, density = fp.v, header, environment))
-    open_record(record, header, ["map", "depth", "a", "n", "iterations", "converged", "eps1", "eps2", "var1f", "var2f", "defect",
+    _open_record(record, header, ["map", "depth", "a", "n", "iterations", "converged", "eps1", "eps2", "var1f", "var2f", "defect",
         "blockfile", "density_file", "seconds", "environment"])
     append_record(record, [map, depth, a, P.n, fp.iterations, fp.converged, write_endpoint(res.ε1)[1],
         write_endpoint(res.ε2)[1], write_endpoint(cv.var1)[1], write_endpoint(cv.var2)[1], write_endpoint(defect)[1],
@@ -207,7 +207,7 @@ function run_column_sweep(map::AbstractString, depth::Int, a::Rational; datadir:
         normP = P.normP, u, block, verbose = true, cols = cs)
     @printf("columns: %d × %d products in %.1f s\n", length(cs), M, tc)
     if part !== nothing
-        open_record(part, header * "# environment = $environment\n# seconds = $(round(tc; digits = 1))\n", ["j", "C", "bits"]; dataverse_safe = false)
+        _open_record(part, header * "# environment = $environment\n# seconds = $(round(tc; digits = 1))\n", ["j", "C", "bits"])
         for j in 1:M
             append_record(part, [j, write_endpoint(C[j])[1], 53])
         end
@@ -285,7 +285,7 @@ function run_transfer(map::AbstractString, depth::Int, a::Rational, fine::Abstra
     s === nothing ? println("no F_k below 1 up to k = $(length(F))") :
         @printf("F_k < 1 first at k = %d; Σ ≤ %.6g at k = %d (α = %.6g)\n", findfirst(<(1), F), s.grid, s.k, s.α)
 
-    open_record(record, run_header(RigorousUlam2D, script),
+    _open_record(record, run_header(RigorousUlam2D, script),
         ["map", "coarse_depth", "a", "fine_depth", "Sigma", "k", "defect", "err_apriori", "dist", "err", "err_swapped",
          "powers_file", "densities_file", "seconds", "environment"])
     rows = []

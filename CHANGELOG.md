@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file.
 
 ## [Unreleased]
 
+## [0.2.0] (2026-12-20)
+
+The code of the bounds in the current version of the paper.
+
 ### Changed (2026-12-20)
 
 - `coarse_fine_norms` gives the recursion `min(1, C_k)` in place of `C_k`, as the paper states it and as
@@ -14,6 +18,11 @@ All notable changes to this project will be documented in this file.
 - CertifiedRecords at 1e49c48: `write_manifest` and `file_sha256` are its functions, no longer exported here;
   `paper/dataverse.jl` takes the API token from `DATAVERSE_API_TOKEN` or `pass`, and tries it before it
   reads any file.
+- The records of the paper's table (`PAPER_RECORDS`) are the eleven rows; the examples of `docs/literate`
+  cover them all, and `bench/audit_row.jl` audits one row.
+- `CITATION.cff`, `CITATION.bib` and the README give the Zenodo DOI of all versions.
+- The run records are written on a host whose name has a hyphen, which CertifiedRecords 1e49c48 refuses by default.
+- The bounds of the paper's table: `bench/l1_transfer.jl` and `paper/figures.jl` at e88a6a3.
 
 ## [0.1.0] (2026-12-01)
 

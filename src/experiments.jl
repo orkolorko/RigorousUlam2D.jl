@@ -47,6 +47,11 @@ function record_file(dir::AbstractString, prefix::AbstractString, mod::Module; h
     return joinpath(dir, "$prefix.$commit.$host.tsv")
 end
 
+# The names of record_file hold `a<p>-<q>`, which readers and the published dataset rely on, and the
+# host name as gethostname() gives it; both may have a hyphen, which the default check of
+# CertifiedRecords.open_record refuses.
+_open_record(file, header, columns) = open_record(file, header, columns; dataverse_safe = false)
+
 """
     grid_constants(sys, depth, a) -> (; k, h, var12ρ, area)
 
@@ -98,8 +103,7 @@ function record_column_sweep(powers::AbstractString, summary::AbstractString, ma
                              C::Vector{Float64}, header, environment, seconds; h, var12ρ, n)
     M = length(C)
     Cr = refine_norms_of_powers(C, M)
-    # the name holds `a<p>-<q>`, which readers and the published dataset rely on
-    open_record(powers, header * "# environment = $environment\n", ["j", "C", "C_refined", "bits"]; dataverse_safe = false)
+    _open_record(powers, header * "# environment = $environment\n", ["j", "C", "C_refined", "bits"])
     for j in 1:M
         append_record(powers, [j, write_endpoint(C[j])[1], write_endpoint(Cr[j])[1], 53])
     end
@@ -111,7 +115,7 @@ function _append_sweep_summary(summary, header, map, depth, a::Rational, n, powe
     s = any(<(1), Cr) ? sigma_from_norms(Cr) : nothing
     defect = defect_apriori(h, var12ρ)
     err = s === nothing ? Inf : mul_up(s.V, defect)
-    open_record(summary, header,
+    _open_record(summary, header,
         ["map", "depth", "a", "n", "M", "powers_file", "Sigma_grid", "Sigma_V", "k", "defect", "err_apriori",
          "seconds", "environment"])
     append_record(summary, [map, depth, a, n, length(Cr), basename(powers),

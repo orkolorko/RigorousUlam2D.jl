@@ -7,15 +7,16 @@ using Serialization: deserialize
 
 @testset "experiment stages and the drivers' records" begin
     @testset "stages" begin
-        # a density row is found in the newest record that has it, not only in the newest record
+        # a density row is found in the newest record that has it, not only in the newest record;
+        # the host name may have hyphens
         dd = mktempdir()
-        r1 = joinpath(dd, "stationary_density.aaa1111.$(gethostname()).tsv")
-        r2 = joinpath(dd, "stationary_density.bbb2222.$(gethostname()).tsv")
-        open_record(r1, "# old\n", ["map", "depth", "a", "eps1"]); append_record(r1, ["lorenz", 12, 13 // 256, "1.0"])
+        r1 = joinpath(dd, "stationary_density.aaa1111.ip-10-0-1.tsv")
+        r2 = joinpath(dd, "stationary_density.bbb2222.ip-10-0-1.tsv")
+        RigorousUlam2D._open_record(r1, "# old\n", ["map", "depth", "a", "eps1"]); append_record(r1, ["lorenz", 12, 13 // 256, "1.0"])
         append_record(r1, ["lorenz", 10, 13 // 256, "2.0"])
         sleep(1.1)
-        open_record(r2, "# new\n", ["map", "depth", "a", "eps1"]); append_record(r2, ["lorenz", 10, 13 // 256, "3.0"])
-        recs = reverse(records(dd, "stationary_density"))
+        RigorousUlam2D._open_record(r2, "# new\n", ["map", "depth", "a", "eps1"]); append_record(r2, ["lorenz", 10, 13 // 256, "3.0"])
+        recs = reverse(records(dd, "stationary_density"; host = "ip-10-0-1"))
         f12, row12 = RigorousUlam2D._density_row(recs, "lorenz", 12, 13 // 256)
         f10, row10 = RigorousUlam2D._density_row(recs, "lorenz", 10, 13 // 256)
         @test basename(f12) == basename(r1) && row12["eps1"] == "1.0"
@@ -32,7 +33,7 @@ using Serialization: deserialize
         dir = mktempdir()
         r = record_file(dir, "l1_mixing", RigorousUlam2D)
         p = record_file(dir, "l1_mixing.lorenz_d8_a77-256", RigorousUlam2D)
-        for f in (r, p); open_record(f, "# test\n", ["x"]; dataverse_safe = false); end
+        for f in (r, p); RigorousUlam2D._open_record(f, "# test\n", ["x"]); end
         @test latest_record(dir, "l1_mixing") == r
         @test latest_record(dir, "l1_mixing.lorenz_d8_a77-256") == p
         # the stage is noisy_operator of the permuted block

@@ -33,5 +33,6 @@ dU = maximum(abs.(nonzeros(A.U - B.U)); init = 0.0)
 colU(U) = maximum(vec(sum(U; dims = 1)); init = 0.0)
 @printf("%s depth %d, %s against %s: %d disjoint entries, max |ΔL_lo| %.3e, max |ΔU| %.3e, ‖U‖₁ %.3e and %.3e\n",
     MAP, DEPTH, basename(files[1]), basename(files[2]), disjoint, dlo, dU, colU(A.U), colU(B.U))
-open_record(record, header, ["map", "depth", "file1", "file2", "disjoint", "max_dLlo_fl", "max_dU_fl", "U1_1_fl", "U1_2_fl"])
+open_record(record, header, ["map", "depth", "file1", "file2", "disjoint", "max_dLlo_fl", "max_dU_fl", "U1_1_fl", "U1_2_fl"];
+    dataverse_safe = false)   # the host name may have a hyphen
 append_record(record, [MAP, DEPTH, basename(files[1]), basename(files[2]), disjoint, dlo, dU, colU(A.U), colU(B.U)])
